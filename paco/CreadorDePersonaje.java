@@ -1,0 +1,63 @@
+package paco;
+
+import java.util.Scanner;
+
+public class CreadorDePersonaje {
+
+	public static Personaje main(String[] args) {
+		// TODO Auto-generated method stub
+
+		Scanner teklatua = new Scanner(System.in);
+		String nombre, apellido, clase;
+		int fuerza, destreza, constitucion, sabiduria, inteligencia, carisma;
+		
+		
+		System.out.println("=== Creador del Personaje ===");
+		System.out.println(" ");
+		
+		System.out.println("Mete el nombre del personaje: ");
+		nombre = teklatua.nextLine();
+		
+		System.out.println(" ");
+		System.out.println("Mete el apellido del personaje: ");
+		apellido = teklatua.nextLine();
+
+		System.out.println(" ");
+		System.out.println("Escribe la clase del personaje que quieras: ");
+		clase = teklatua.nextLine();
+		
+		System.out.println(" ");
+		System.out.println("Mete la FUERZA del personaje: ");
+		fuerza = teklatua.nextInt();
+		
+		System.out.println(" ");
+		System.out.println("Mete la DESTREZA del personaje: ");
+		destreza = teklatua.nextInt();
+		
+		System.out.println(" ");
+		System.out.println("Mete la CONSTITUCION del personaje: ");
+		constitucion = teklatua.nextInt();
+		
+		System.out.println(" ");
+		System.out.println("Mete la SABIDURIA del personaje: ");
+		sabiduria = teklatua.nextInt();
+		
+		System.out.println(" ");
+		System.out.println("Mete la INTELIGENCIA del personaje: ");
+		inteligencia = teklatua.nextInt();
+		
+		System.out.println(" ");
+		System.out.println("Mete la CARISMA del personaje: ");
+		carisma = teklatua.nextInt();
+		
+		Estadisticas est = new Estadisticas(fuerza, destreza, constitucion, sabiduria, inteligencia, carisma);
+		
+		Personaje pers = new Personaje(nombre, apellido, 1, clase, est, 0, 0);
+		
+		System.out.println(pers.toString());
+		
+		pers.info();
+		return pers;
+	}
+
+}
