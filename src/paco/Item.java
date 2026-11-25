@@ -7,6 +7,7 @@ public class Item {
 	private Integer bonustohit;
 	private Integer daño;
 	
+<<<<<<< HEAD
 	
 	// Pociones (Curarse, bonificacione de stast, invisibilidad?...)
 	// Armas (Arma de corto alcance (espada, dagas...)  y largo alcance (arco))
@@ -17,5 +18,7 @@ public class Item {
 	// Gemas (Gema de poderes?)
 	// Economia (Dinero, con sistema de mercado (Otra fumada?))
 	// Mochila (info en "Inventario")
+=======
+>>>>>>> fd77c5c2b973540525fb0874ba9144fac1b3334e
 }
 
