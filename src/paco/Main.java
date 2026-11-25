@@ -34,6 +34,7 @@ public class Main {
 				break;
 
 			case 2:
+				// mandar al jugador a la partida (creamos otro archivo .java para esto? o en el main mismo?)
 				break;
 
 			case 3:
