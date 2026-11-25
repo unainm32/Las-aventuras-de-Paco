@@ -6,6 +6,7 @@ public class Item {
 	private TipoItem tipo;
 	private Integer bonustohit;
 	private Integer daño;
+	private Double peso;
 	
 }
 
