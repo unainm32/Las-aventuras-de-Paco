@@ -28,6 +28,19 @@ public class Item {
 	private static Estadisticas bonointeligencia;
 	private static Estadisticas bonocarisma;
 	
+
+
+	
+	// Pociones (Curarse, bonificacione de stast, invisibilidad?...)
+	// Armas (Arma de corto alcance (espada, dagas...)  y largo alcance (arco))
+	// Libro (libro generico o distintos tipos de libros que tiene su propio poder? igual me he fumado 4 porros con eso)
+	// Armadura (cuero, bronce, hierro...)
+	// Objetos (Llaves, objetos de misiones?...)
+	// Hojas (otra fumada de porro, poner hojas con lore? igual en un futuro puede estar bien)
+	// Gemas (Gema de poderes?)
+	// Economia (Dinero, con sistema de mercado (Otra fumada?))
+	// Mochila (info en "Inventario")
+
 	
 
 	
@@ -241,6 +254,7 @@ public class Item {
 	}
 
 
+<<<<<<< HEAD
 
 
 	public Estadisticas getBonoconstitucion() {
@@ -297,5 +311,7 @@ public class Item {
 	}
 
 	
+=======
+>>>>>>> e12b2578eb947a9e0e0e96c59714f9b0f3ca9dcb
 }
 

@@ -6,6 +6,8 @@ public class Personaje {
 	private String apellido;
 	private Integer nivel;
 	private TipoClase clase;
+	private TipoArmadura tipoarmadura;
+	private Integer armor;
 	private Integer vida;
 	private Integer vida_total;
 	
@@ -13,12 +15,14 @@ public class Personaje {
 	
 	
 
-	public Personaje(String nombre, String apellido, Integer nivel, TipoClase clase, Estadisticas est, Integer vida_total, Integer vida) {
+	public Personaje(String nombre, String apellido, Integer nivel, TipoClase clase, TipoArmadura tipoarmadura, Integer armor,Estadisticas est, Integer vida_total, Integer vida) {
 		super();
 		this.nombre = nombre;
 		this.apellido = apellido;
 		this.nivel = nivel;
 		this.clase = clase;
+		this.tipoarmadura = tipoarmadura;
+		this.armor = calculadordearmor();
 		this.est = est;
 		this.vida_total = calculadordevida();
 		this.vida = this.vida_total;
@@ -30,6 +34,34 @@ public class Personaje {
 		vida_total = (clase.getDadoDeVida() + est.getBonoconstitucion()) * nivel;
 		
 		return vida_total;
+	}
+	
+	public int calculadordearmor() {
+		
+		int bondestreza = 0;
+		
+		if (tipoarmadura == TipoArmadura.SINARM) {
+			
+			armor = 10 + est.getBonodestreza();
+			
+		} else if (tipoarmadura == TipoArmadura.ARMLIGERA) {
+			
+			armor = tipoarmadura.getArmor() + est.getBonodestreza();
+			
+		} else if (tipoarmadura == TipoArmadura.ARMMEDIANA) {
+			
+			if (est.getBonodestreza() > 2) {
+				bondestreza = 2;
+				armor = tipoarmadura.getArmor() + bondestreza;
+			} else {
+				armor = tipoarmadura.getArmor() + est.getBonodestreza();
+			}
+			
+		} else  if (tipoarmadura == TipoArmadura.ARMPESADA){
+			armor = tipoarmadura.getArmor();
+		}
+		
+		return armor;
 	}
 
 
@@ -108,12 +140,14 @@ public class Personaje {
 		System.out.println("  ");
 		
 		System.out.println("={     "+vida + "/"+ vida_total+"     }=");
+		System.out.println("Armadura: "+armor);
 		
 		System.out.println(" ");
 		System.out.println("Nombre: "+ nombre);
 		System.out.println("Apellido: "+ apellido);
 		System.out.println("Nivel: "+ nivel);
 		System.out.println("Clase: "+ clase);
+		System.out.println("Tipo de armadura: "+tipoarmadura);
 		System.out.println(" ");
 		
 		System.out.println("--- Estadisticas ---");

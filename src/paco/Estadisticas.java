@@ -1,6 +1,7 @@
 package paco;
 
 public class Estadisticas {
+
 	
 	// stas normales
 
@@ -10,6 +11,7 @@ public class Estadisticas {
 	private Integer sabiduria;
 	private Integer inteligencia;
 	private Integer carisma;
+
 
 	// stas bufeados por items
 
