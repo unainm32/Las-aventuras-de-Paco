@@ -18,7 +18,7 @@ public class Estadisticas {
 	private Integer bonofuerza;
 	private Integer bonodestreza;
 	private Integer bonoconstitucion;
-	private Integer bonosabiduria;
+	private Integer bonosabiduria; 
 	private Integer bonointeligencia;
 	private Integer bonocarisma;
 

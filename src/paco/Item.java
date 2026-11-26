@@ -79,14 +79,6 @@ public class Item {
 	    comun.add(new Item("Vendas limpias", TipoItem.POCION, 0, 0, 3, 0, 0.05, 0, 0));
 	    comun.add(new Item("Frasco de acido debil", TipoItem.POCION, 0, 4, 0, 0, 0.2, 0, 0)); // Pocion ofensiva
 
-	    // Libros comunes (Boost +1)
-	    comun.add(new Item("Libro de boost de fuerza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    comun.add(new Item("Libro de boost de destreza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    comun.add(new Item("Libro de boost de constitucion", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    comun.add(new Item("Libro de boost de sabiduria", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    comun.add(new Item("Libro de boost de inteligencia", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    comun.add(new Item("Libro de boost de carisma", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-
 
 	    // ==================== RARO ====================
 	    ArrayList<Item> raro = new ArrayList<Item>();
@@ -143,15 +135,6 @@ public class Item {
 	    epico.add(new Item("Bomba de humo toxico", TipoItem.POCION, 0, 18, 0, 0, 0.3, 0, 0));
 	    epico.add(new Item("Pocion de piel de piedra", TipoItem.POCION, 0, 0, 0, 8, 0.2, 0, 0));
 
-	    // Libros epicos
-	    epico.add(new Item("Libro de boost de fuerza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    epico.add(new Item("Libro de boost de destreza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    epico.add(new Item("Libro de boost de constitucion", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    epico.add(new Item("Libro de boost de sabiduria", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    epico.add(new Item("Libro de boost de inteligencia", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    epico.add(new Item("Libro de boost de carisma", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    epico.add(new Item("Grimorio antiguo (Int y Sab)", TipoItem.LIBRO, 0, 0, 0, 0, 0.6, 0, 0));
-
 
 	    // ==================== LEGENDARIO ====================
 	    ArrayList<Item> legendario = new ArrayList<Item>();
@@ -164,7 +147,7 @@ public class Item {
 	    legendario.add(new Item("Excalibur", TipoItem.ARMA, 0, 22, 0, 2, 1.0, bonofuerza, bonodestreza)); // Daño + algo de defensa
 	    legendario.add(new Item("Martillo de Thor", TipoItem.ARMA, 0, 25, 0, 0, 2.0, bonofuerza, bonodestreza));
 	    
-	    // Armas legendarias "Meme" (siguiendo tu idea del paraguas)
+	    // Armas legendarias "Meme"
 	    legendario.add(new Item("Un paraguas normal y corriente", TipoItem.ARMA, 0, 40, 0, 0, 0.3, bonofuerza, bonodestreza));
 	    legendario.add(new Item("Sarten de hierro de la abuela", TipoItem.ARMA, 0, 35, 0, 5, 0.8, bonofuerza, bonodestreza));
 	    legendario.add(new Item("Palo con forma de espada", TipoItem.ARMA, 0, 50, 0, 0, 0.1, bonofuerza, bonodestreza));
@@ -178,15 +161,6 @@ public class Item {
 	    legendario.add(new Item("Pocion de curacion suprema (50p)", TipoItem.POCION, 0, 0, 50, 0, 0.2, 0, 0));
 	    legendario.add(new Item("Lagrimas de fenix", TipoItem.POCION, 0, 0, 100, 0, 0.1, 0, 0));
 	    legendario.add(new Item("Ambrosia de los dioses", TipoItem.POCION, 0, 10, 40, 10, 0.2, 0, 0));
-
-	    // Libros legendarios
-	    legendario.add(new Item("Libro de boost de fuerza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    legendario.add(new Item("Libro de boost de destreza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    legendario.add(new Item("Libro de boost de constitucion", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    legendario.add(new Item("Libro de boost de sabiduria", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    legendario.add(new Item("Libro de boost de inteligencia", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    legendario.add(new Item("Libro de boost de carisma", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
-	    legendario.add(new Item("Codex Omnisciente (Boost a todo)", TipoItem.LIBRO, 0, 0, 0, 0, 0.5, 0, 0));
 	}
 
 
