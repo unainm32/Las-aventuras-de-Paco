@@ -36,12 +36,7 @@ public class Item {
 	
 	ArrayList<Item> comun = new ArrayList<Item>();
 	
-	Item Espada = new Item("Espada comun", TipoItem.ARMA, 0, 2,0, 0, 0.9);
-	Item Daga = new Item("Daga comun", TipoItem.ARMA, 0, 2, 0, 0, 0.2);
-	Item Catana = new Item("Catana comun", TipoItem.ARMA, 0, 3, 0, 0, 0.5);
-	Item Arco = new Item("Arco comun", TipoItem.ARMA, 0, 2, 0, 0, 0.3);
-	Item Cura = new Item("Pocion de curacion (5p)", TipoItem.POCION, 0, 0, 5, 0, 0.1);
-	Item ArmaduraCuero = new Item("Armadura de cuero", TipoItem.ARMADURA, 0, 0, 0, 5, 0.3);
+
 	
 
 
