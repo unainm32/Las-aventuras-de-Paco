@@ -36,6 +36,7 @@ public class Main {
 			case 2:
 
 				// mandar al jugador a la partida (creamos otro archivo .java para esto? o en el main mismo?)
+				// Sistema de guardado? (Hablan con Ander xD)
 
 				break;
 

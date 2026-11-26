@@ -21,12 +21,8 @@ public class Item {
 	private Integer cura;
 	private Integer defensa;
 	private Double peso;
-	private static Estadisticas bonofuerza;
-	private static Estadisticas bonodestreza;
-	private static Estadisticas bonoconstitucion;
-	private static Estadisticas bonosabiduria;
-	private static Estadisticas bonointeligencia;
-	private static Estadisticas bonocarisma;
+	private static Integer bonofuerza;
+	private static Integer bonodestreza;
 	
 
 
@@ -43,9 +39,8 @@ public class Item {
 
 	
 
-	
 	public Item(String nombre, TipoItem tipo, Integer bonustohit, Integer daño, Integer cura, Integer defensa,
-			Double peso) {
+			Double peso, Integer bonofuerza, Integer bonodestreza) {
 		super();
 		this.nombre = nombre;
 		this.tipo = tipo;
@@ -54,78 +49,146 @@ public class Item {
 		this.cura = cura;
 		this.defensa = defensa;
 		this.peso = peso;
+		this.bonofuerza = bonofuerza;
+		this.bonodestreza = bonodestreza;
 	}
+	
 
 
 
 
 	public static void items() {
-	ArrayList<Item> comun = new ArrayList<Item>();
-	
-	Item Espada = new Item("Espada comun", TipoItem.ARMA, 0, 2, 0, 0, 0.9, bonofuerza, bonodestreza, 0, 0, 0, 0);
-	Item Daga = new Item("Daga comun", TipoItem.ARMA, 0, 2, 0, 0, 0.2, bonofuerza, bonodestreza, 0, 0, 0, 0);
-	Item Catana = new Item("Catana comun", TipoItem.ARMA, 0, 3, 0, 0, 0.5, bonofuerza, bonodestreza, 0, 0, 0, 0);
-	Item Arco = new Item("Arco comun", TipoItem.ARMA, 0, 2, 0, 0, 0.3, bonofuerza, bonodestreza, 0, 0, 0, 0);
-	Item Cura = new Item("Pocion de curacion (5p)", TipoItem.POCION, 0, 0, 5, 0, 0.1, bonofuerza, bonodestreza, 0, 0, 0, 0);
-	Item ArmaduraCuero = new Item("Armadura de cuero", TipoItem.ARMADURA, 0, 0, 0, 5, 0.3, bonofuerza, bonodestreza, 0, 0, 0, 0);
-	Item LibroFuerza = new Item("Libro de boost de fuerza", TipoItem.ARMADURA, 0, 0 , 0, 5, 0.3, 0, 0, 0, 0, 0, 0);
-	
-	comun.add(Espada);
-    comun.add(Daga);
-    comun.add(Catana);
-    comun.add(Arco);
-    comun.add(Cura);
-    comun.add(ArmaduraCuero);
-	
-    
-    ArrayList<Item> raro = new ArrayList<Item>();
-	
-	Item Espada2 = new Item("Espada rara", TipoItem.ARMA, 0, 5, 0, 0, 0.9);
-	Item Daga2 = new Item("Daga rara", TipoItem.ARMA, 0, 5, 0, 0, 0.2);
-	Item Catana2 = new Item("Catana rara", TipoItem.ARMA, 0, 6, 0, 0, 0.5);
-	Item Arco2 = new Item("Arco raro", TipoItem.ARMA, 0, 5, 0, 0, 0.3);
-	Item Cura2 = new Item("Pocion de curacion (15p)", TipoItem.POCION, 0, 0, 15, 0, 0.2);
-	Item ArmaduraHierro = new Item("Armadura de hierro", TipoItem.ARMADURA, 0, 0, 0, 10, 0.6);
-	
-	comun.add(Espada2);
-    comun.add(Daga2);
-    comun.add(Catana2);
-    comun.add(Arco2);
-    comun.add(Cura2);
-    comun.add(ArmaduraHierro);
-    
-    ArrayList<Item> epico = new ArrayList<Item>();
-	
-   	Item Espada3 = new Item("Espada rara", TipoItem.ARMA, 0, 8, 0, 0, 0.9);
-   	Item Daga3 = new Item("Daga rara", TipoItem.ARMA, 0, 8, 0, 0, 0.2);
-   	Item Catana3 = new Item("Catana rara", TipoItem.ARMA, 0, 9, 0, 0, 0.5);
-   	Item Arco3 = new Item("Arco raro", TipoItem.ARMA, 0, 8, 0, 0, 0.3);
-   	Item Cura3 = new Item("Pocion de curacion (15p)", TipoItem.POCION, 0, 0, 30, 0, 0.2);
-   	Item ArmaduraOro = new Item("Armadura de oro", TipoItem.ARMADURA, 0, 0, 0, 15, 0.6);
-   	
-   	comun.add(Espada3);
-   	comun.add(Daga3);
-   	comun.add(Catana3);
-   	comun.add(Arco3);
-   	comun.add(Cura3);
-   	comun.add(ArmaduraOro);
-       
-     ArrayList<Item> legendario = new ArrayList<Item>();
-   	
-     Item Espada4 = new Item("Espada rara", TipoItem.ARMA, 0, 12, 0, 0, 0.9);
-     Item Daga4 = new Item("Daga rara", TipoItem.ARMA, 0, 12, 0, 0, 0.2);
-     Item Catana4 = new Item("Catana rara", TipoItem.ARMA, 0, 16, 0, 0, 0.5);
-     Item Arco4 = new Item("Arco raro", TipoItem.ARMA, 0, 12, 0, 0, 0.3);
-     Item Cura4 = new Item("Pocion de curacion (15p)", TipoItem.POCION, 0, 0, 50, 0, 0.2);
-     Item ArmaduraDragon = new Item("Armadura de oro", TipoItem.ARMADURA, 0, 0, 0, 30, 0.6);
-      	
-     comun.add(Espada4);
-     comun.add(Daga4);
-     comun.add(Catana4);
-     comun.add(Arco4);
-     comun.add(Cura4);
-     comun.add(ArmaduraDragon);
+	    // ==================== COMUN ====================
+	    ArrayList<Item> comun = new ArrayList<Item>();
+
+	    // Armas comunes
+	    comun.add(new Item("Espada comun", TipoItem.ARMA, 0, 2, 0, 0, 0.9, bonofuerza, bonodestreza));
+	    comun.add(new Item("Daga comun", TipoItem.ARMA, 0, 2, 0, 0, 0.2, bonofuerza, bonodestreza));
+	    comun.add(new Item("Catana comun", TipoItem.ARMA, 0, 3, 0, 0, 0.5, bonofuerza, bonodestreza));
+	    comun.add(new Item("Arco comun", TipoItem.ARMA, 0, 2, 0, 0, 0.3, bonofuerza, bonodestreza));
+	    comun.add(new Item("Garrote de madera", TipoItem.ARMA, 0, 4, 0, 0, 1.4, bonofuerza, bonodestreza)); // Mas daño, mucho peso
+	    comun.add(new Item("Baston de aprendiz", TipoItem.ARMA, 0, 2, 0, 0, 0.4, bonofuerza, bonodestreza));
+
+	    // Armaduras comunes
+	    comun.add(new Item("Armadura de cuero", TipoItem.ARMADURA, 0, 0, 0, 5, 0.3, 0, 0));
+	    comun.add(new Item("Tunica de tela", TipoItem.ARMADURA, 0, 0, 0, 2, 0.1, 0, 0));
+	    comun.add(new Item("Escudo de madera", TipoItem.ARMADURA, 0, 0, 0, 3, 0.4, 0, 0));
+
+	    // Pociones comunes
+	    comun.add(new Item("Pocion de curacion (5p)", TipoItem.POCION, 0, 0, 5, 0, 0.1, 0, 0));
+	    comun.add(new Item("Vendas limpias", TipoItem.POCION, 0, 0, 3, 0, 0.05, 0, 0));
+	    comun.add(new Item("Frasco de acido debil", TipoItem.POCION, 0, 4, 0, 0, 0.2, 0, 0)); // Pocion ofensiva
+
+	    // Libros comunes (Boost +1)
+	    comun.add(new Item("Libro de boost de fuerza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    comun.add(new Item("Libro de boost de destreza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    comun.add(new Item("Libro de boost de constitucion", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    comun.add(new Item("Libro de boost de sabiduria", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    comun.add(new Item("Libro de boost de inteligencia", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    comun.add(new Item("Libro de boost de carisma", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+
+
+	    // ==================== RARO ====================
+	    ArrayList<Item> raro = new ArrayList<Item>();
+
+	    // Armas raras
+	    raro.add(new Item("Espada rara", TipoItem.ARMA, 0, 5, 0, 0, 0.9, bonofuerza, bonodestreza));
+	    raro.add(new Item("Daga rara", TipoItem.ARMA, 0, 5, 0, 0, 0.2, bonofuerza, bonodestreza));
+	    raro.add(new Item("Catana rara", TipoItem.ARMA, 0, 6, 0, 0, 0.5, bonofuerza, bonodestreza));
+	    raro.add(new Item("Arco raro", TipoItem.ARMA, 0, 5, 0, 0, 0.3, bonofuerza, bonodestreza));
+	    raro.add(new Item("Hacha de batalla", TipoItem.ARMA, 0, 7, 0, 0, 1.5, bonofuerza, bonodestreza));
+	    raro.add(new Item("Ballesta pesada", TipoItem.ARMA, 0, 7, 0, 0, 1.1, bonofuerza, bonodestreza));
+	    raro.add(new Item("Lanza de acero", TipoItem.ARMA, 0, 6, 0, 0, 0.8, bonofuerza, bonodestreza));
+
+	    // Armaduras raras
+	    raro.add(new Item("Armadura de hierro", TipoItem.ARMADURA, 0, 0, 0, 10, 0.6, 0, 0));
+	    raro.add(new Item("Cota de malla", TipoItem.ARMADURA, 0, 0, 0, 8, 0.4, 0, 0));
+	    raro.add(new Item("Escudo reforzado", TipoItem.ARMADURA, 0, 0, 0, 6, 0.5, 0, 0));
+
+	    // Pociones raras
+	    raro.add(new Item("Pocion de curacion (15p)", TipoItem.POCION, 0, 0, 15, 0, 0.2, 0, 0));
+	    raro.add(new Item("Fuego alquimico", TipoItem.POCION, 0, 10, 0, 0, 0.3, 0, 0));
+	    raro.add(new Item("Elixir mixto (Vida y Defensa)", TipoItem.POCION, 0, 0, 8, 3, 0.2, 0, 0));
+
+	    // Libros raros
+	    raro.add(new Item("Libro de boost de fuerza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    raro.add(new Item("Libro de boost de destreza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    raro.add(new Item("Libro de boost de constitucion", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    raro.add(new Item("Libro de boost de sabiduria", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    raro.add(new Item("Libro de boost de inteligencia", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    raro.add(new Item("Libro de boost de carisma", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    raro.add(new Item("Tomo de combate (Fuerza y Constitucion)", TipoItem.LIBRO, 0, 0, 0, 0, 0.5, 0, 0));
+
+
+	    // ==================== EPICO ====================
+	    ArrayList<Item> epico = new ArrayList<Item>();
+
+	    // Armas epicas
+	    epico.add(new Item("Espada epica", TipoItem.ARMA, 0, 8, 0, 0, 0.9, bonofuerza, bonodestreza));
+	    epico.add(new Item("Daga epica", TipoItem.ARMA, 0, 8, 0, 0, 0.2, bonofuerza, bonodestreza));
+	    epico.add(new Item("Catana epica", TipoItem.ARMA, 0, 9, 0, 0, 0.5, bonofuerza, bonodestreza));
+	    epico.add(new Item("Arco epico", TipoItem.ARMA, 0, 8, 0, 0, 0.3, bonofuerza, bonodestreza));
+	    epico.add(new Item("Mandoble de obsidiana", TipoItem.ARMA, 0, 12, 0, 0, 1.8, bonofuerza, bonodestreza));
+	    epico.add(new Item("Guadaña sombria", TipoItem.ARMA, 0, 11, 0, 0, 0.7, bonofuerza, bonodestreza));
+	    epico.add(new Item("Baston arcano", TipoItem.ARMA, 0, 10, 0, 0, 0.4, bonofuerza, bonodestreza));
+
+	    // Armaduras epicas
+	    epico.add(new Item("Armadura de oro", TipoItem.ARMADURA, 0, 0, 0, 15, 0.6, 0, 0));
+	    epico.add(new Item("Armadura de placas", TipoItem.ARMADURA, 0, 0, 0, 18, 1.2, 0, 0));
+	    epico.add(new Item("Tunica del archimago", TipoItem.ARMADURA, 0, 0, 0, 12, 0.2, 0, 0));
+	    epico.add(new Item("Escudo torre", TipoItem.ARMADURA, 0, 0, 0, 10, 0.9, 0, 0));
+
+	    // Pociones epicas
+	    epico.add(new Item("Pocion de curacion (30p)", TipoItem.POCION, 0, 0, 30, 0, 0.2, 0, 0));
+	    epico.add(new Item("Bomba de humo toxico", TipoItem.POCION, 0, 18, 0, 0, 0.3, 0, 0));
+	    epico.add(new Item("Pocion de piel de piedra", TipoItem.POCION, 0, 0, 0, 8, 0.2, 0, 0));
+
+	    // Libros epicos
+	    epico.add(new Item("Libro de boost de fuerza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    epico.add(new Item("Libro de boost de destreza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    epico.add(new Item("Libro de boost de constitucion", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    epico.add(new Item("Libro de boost de sabiduria", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    epico.add(new Item("Libro de boost de inteligencia", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    epico.add(new Item("Libro de boost de carisma", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    epico.add(new Item("Grimorio antiguo (Int y Sab)", TipoItem.LIBRO, 0, 0, 0, 0, 0.6, 0, 0));
+
+
+	    // ==================== LEGENDARIO ====================
+	    ArrayList<Item> legendario = new ArrayList<Item>();
+
+	    // Armas legendarias
+	    legendario.add(new Item("Espada legendaria", TipoItem.ARMA, 0, 14, 0, 0, 0.9, bonofuerza, bonodestreza));
+	    legendario.add(new Item("Daga legendaria", TipoItem.ARMA, 0, 14, 0, 0, 0.2, bonofuerza, bonodestreza));
+	    legendario.add(new Item("Catana legendaria", TipoItem.ARMA, 0, 16, 0, 0, 0.5, bonofuerza, bonodestreza));
+	    legendario.add(new Item("Arco legendario", TipoItem.ARMA, 0, 14, 0, 0, 0.3, bonofuerza, bonodestreza));
+	    legendario.add(new Item("Excalibur", TipoItem.ARMA, 0, 22, 0, 2, 1.0, bonofuerza, bonodestreza)); // Daño + algo de defensa
+	    legendario.add(new Item("Martillo de Thor", TipoItem.ARMA, 0, 25, 0, 0, 2.0, bonofuerza, bonodestreza));
+	    
+	    // Armas legendarias "Meme" (siguiendo tu idea del paraguas)
+	    legendario.add(new Item("Un paraguas normal y corriente", TipoItem.ARMA, 0, 40, 0, 0, 0.3, bonofuerza, bonodestreza));
+	    legendario.add(new Item("Sarten de hierro de la abuela", TipoItem.ARMA, 0, 35, 0, 5, 0.8, bonofuerza, bonodestreza));
+	    legendario.add(new Item("Palo con forma de espada", TipoItem.ARMA, 0, 50, 0, 0, 0.1, bonofuerza, bonodestreza));
+
+	    // Armaduras legendarias
+	    legendario.add(new Item("Armadura de escamas de dragon", TipoItem.ARMADURA, 0, 0, 0, 30, 0.6, 0, 0));
+	    legendario.add(new Item("Armadura celestial", TipoItem.ARMADURA, 0, 0, 0, 35, 0.4, 0, 0));
+	    legendario.add(new Item("Egida de los dioses", TipoItem.ARMADURA, 0, 0, 0, 20, 0.5, 0, 0));
+
+	    // Pociones legendarias
+	    legendario.add(new Item("Pocion de curacion suprema (50p)", TipoItem.POCION, 0, 0, 50, 0, 0.2, 0, 0));
+	    legendario.add(new Item("Lagrimas de fenix", TipoItem.POCION, 0, 0, 100, 0, 0.1, 0, 0));
+	    legendario.add(new Item("Ambrosia de los dioses", TipoItem.POCION, 0, 10, 40, 10, 0.2, 0, 0));
+
+	    // Libros legendarios
+	    legendario.add(new Item("Libro de boost de fuerza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    legendario.add(new Item("Libro de boost de destreza", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    legendario.add(new Item("Libro de boost de constitucion", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    legendario.add(new Item("Libro de boost de sabiduria", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    legendario.add(new Item("Libro de boost de inteligencia", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    legendario.add(new Item("Libro de boost de carisma", TipoItem.LIBRO, 0, 0, 0, 0, 0.3, 0, 0));
+	    legendario.add(new Item("Codex Omnisciente (Boost a todo)", TipoItem.LIBRO, 0, 0, 0, 0, 0.5, 0, 0));
 	}
+
 
 
 
@@ -137,9 +200,11 @@ public class Item {
 
 
 
+
 	public void setNombre(String nombre) {
 		this.nombre = nombre;
 	}
+
 
 
 
@@ -151,9 +216,11 @@ public class Item {
 
 
 
+
 	public void setTipo(TipoItem tipo) {
 		this.tipo = tipo;
 	}
+
 
 
 
@@ -165,9 +232,11 @@ public class Item {
 
 
 
+
 	public void setBonustohit(Integer bonustohit) {
 		this.bonustohit = bonustohit;
 	}
+
 
 
 
@@ -179,9 +248,11 @@ public class Item {
 
 
 
+
 	public void setDaño(Integer daño) {
 		this.daño = daño;
 	}
+
 
 
 
@@ -193,9 +264,11 @@ public class Item {
 
 
 
+
 	public void setCura(Integer cura) {
 		this.cura = cura;
 	}
+
 
 
 
@@ -207,9 +280,11 @@ public class Item {
 
 
 
+
 	public void setDefensa(Integer defensa) {
 		this.defensa = defensa;
 	}
+
 
 
 
@@ -221,6 +296,7 @@ public class Item {
 
 
 
+
 	public void setPeso(Double peso) {
 		this.peso = peso;
 	}
@@ -228,90 +304,36 @@ public class Item {
 
 
 
-	public Estadisticas getBonofuerza() {
+
+	public Integer getBonofuerza() {
 		return bonofuerza;
 	}
 
 
 
 
-	public void setBonofuerza(Estadisticas bonofuerza) {
+
+	public void setBonofuerza(Integer bonofuerza) {
 		this.bonofuerza = bonofuerza;
 	}
 
 
 
 
-	public Estadisticas getBonodestreza() {
+
+	public Integer getBonodestreza() {
 		return bonodestreza;
 	}
 
 
 
 
-	public void setBonodestreza(Estadisticas bonodestreza) {
+
+	public void setBonodestreza(Integer bonodestreza) {
 		this.bonodestreza = bonodestreza;
 	}
 
 
-<<<<<<< HEAD
-
-
-	public Estadisticas getBonoconstitucion() {
-		return bonoconstitucion;
-	}
-
-
-
-
-	public void setBonoconstitucion(Estadisticas bonoconstitucion) {
-		this.bonoconstitucion = bonoconstitucion;
-	}
-
-
-
-
-	public Estadisticas getBonosabiduria() {
-		return bonosabiduria;
-	}
-
-
-
-
-	public void setBonosabiduria(Estadisticas bonosabiduria) {
-		this.bonosabiduria = bonosabiduria;
-	}
-
-
-
-
-	public Estadisticas getBonointeligencia() {
-		return bonointeligencia;
-	}
-
-
-
-
-	public void setBonointeligencia(Estadisticas bonointeligencia) {
-		this.bonointeligencia = bonointeligencia;
-	}
-
-
-
-
-	public Estadisticas getBonocarisma() {
-		return bonocarisma;
-	}
-
-
-
-
-	public void setBonocarisma(Estadisticas bonocarisma) {
-		this.bonocarisma = bonocarisma;
-	}
-
 	
-=======
->>>>>>> e12b2578eb947a9e0e0e96c59714f9b0f3ca9dcb
 }
 
