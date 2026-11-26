@@ -8,8 +8,10 @@ public class CreadorDePersonaje {
 		// TODO Auto-generated method stub
 
 		Scanner teklatua = new Scanner(System.in);
-		String nombre, apellido, clase;
+		String nombre, apellido;
+		TipoClase clase = null;
 		int fuerza, destreza, constitucion, sabiduria, inteligencia, carisma;
+		boolean valido = false;
 		
 		
 		System.out.println("=== Creador del Personaje ===");
@@ -22,9 +24,17 @@ public class CreadorDePersonaje {
 		System.out.println("Mete el apellido del personaje: ");
 		apellido = teklatua.nextLine();
 
+		do {
 		System.out.println(" ");
 		System.out.println("Escribe la clase del personaje que quieras: ");
-		clase = teklatua.nextLine();
+		String entrada = teklatua.next().toUpperCase();
+		try {
+		    clase = TipoClase.valueOf(entrada);
+		    valido = true;
+		} catch (IllegalArgumentException e) {
+		    System.out.println("Clase no válida. Usa: " + java.util.Arrays.toString(TipoClase.values()));
+		}
+		} while (valido != true);
 		
 		System.out.println(" ");
 		System.out.println("Mete la FUERZA del personaje: ");

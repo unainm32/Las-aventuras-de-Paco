@@ -5,7 +5,7 @@ public class Personaje {
 	private String nombre;
 	private String apellido;
 	private Integer nivel;
-	private String clase;
+	private TipoClase clase;
 	private Integer vida;
 	private Integer vida_total;
 	
@@ -13,7 +13,7 @@ public class Personaje {
 	
 	
 
-	public Personaje(String nombre, String apellido, Integer nivel, String clase, Estadisticas est, Integer vida_total, Integer vida) {
+	public Personaje(String nombre, String apellido, Integer nivel, TipoClase clase, Estadisticas est, Integer vida_total, Integer vida) {
 		super();
 		this.nombre = nombre;
 		this.apellido = apellido;
@@ -27,7 +27,7 @@ public class Personaje {
 	
 	public int calculadordevida() {
 		
-		vida_total = 10 + est.getBonoconstitucion();
+		vida_total = (clase.getDadoDeVida() + est.getBonoconstitucion()) * nivel;
 		
 		return vida_total;
 	}
@@ -63,12 +63,12 @@ public class Personaje {
 	}
 
 
-	public String getClase() {
+	public TipoClase getClase() {
 		return clase;
 	}
 
 
-	public void setClase(String clase) {
+	public void setClase(TipoClase clase) {
 		this.clase = clase;
 	}
 
