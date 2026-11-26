@@ -1,12 +1,9 @@
 package paco;
 
 public class Estadisticas {
-<<<<<<< HEAD
 	
 	// stas normales
-=======
 
->>>>>>> fd77c5c2b973540525fb0874ba9144fac1b3334e
 	private Integer fuerza;
 	private Integer destreza;
 	private Integer constitucion;
@@ -14,10 +11,8 @@ public class Estadisticas {
 	private Integer inteligencia;
 	private Integer carisma;
 
-<<<<<<< HEAD
 	// stas bufeados por items
-=======
->>>>>>> fd77c5c2b973540525fb0874ba9144fac1b3334e
+
 	private Integer bonofuerza;
 	private Integer bonodestreza;
 	private Integer bonoconstitucion;
