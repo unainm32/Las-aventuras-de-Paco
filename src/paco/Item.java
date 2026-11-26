@@ -1,13 +1,28 @@
 package paco;
 
+import java.util.ArrayList;
+
 public class Item {
 
+		// Pociones (Curarse, bonificacione de stast, invisibilidad?...)
+		// Armas (Arma de corto alcance (espada, dagas...)  y largo alcance (arco))
+		// Libro (libro generico o distintos tipos de libros que tiene su propio poder? igual me he fumado 4 porros con eso)
+		// Armadura (cuero, bronce, hierro...)
+		// Objetos (Llaves, objetos de misiones?...)
+		// Hojas (otra fumada de porro, poner hojas con lore? igual en un futuro puede estar bien)
+		// Gemas (Gema de poderes?)
+		// Economia (Dinero, con sistema de mercado (Otra fumada?))
+		// Mochila (info en "Inventario")
+	
 	private String nombre;
 	private TipoItem tipo;
 	private Integer bonustohit;
 	private Integer daño;
+	private Integer cura;
+	private Integer defensa;
 	private Double peso;
 	
+<<<<<<< HEAD
 
 	
 	// Pociones (Curarse, bonificacione de stast, invisibilidad?...)
@@ -19,6 +34,142 @@ public class Item {
 	// Gemas (Gema de poderes?)
 	// Economia (Dinero, con sistema de mercado (Otra fumada?))
 	// Mochila (info en "Inventario")
+=======
+	
+	public Item(String nombre, TipoItem tipo, Integer bonustohit, Integer daño, Integer cura, Integer defensa, Double peso) {
+		super();
+		this.nombre = nombre;
+		this.tipo = tipo;
+		this.bonustohit = bonustohit;
+		this.daño = daño;
+		this.cura = cura;
+		this.defensa = defensa;
+		this.peso = peso;
+	}
+	
+	public static void items() {
+	ArrayList<Item> comun = new ArrayList<Item>();
+	
+	Item Espada = new Item("Espada comun", TipoItem.ARMA, 0, 2,0, 0, 0.9);
+	Item Daga = new Item("Daga comun", TipoItem.ARMA, 0, 2, 0, 0, 0.2);
+	Item Catana = new Item("Catana comun", TipoItem.ARMA, 0, 3, 0, 0, 0.5);
+	Item Arco = new Item("Arco comun", TipoItem.ARMA, 0, 2, 0, 0, 0.3);
+	Item Cura = new Item("Pocion de curacion (5p)", TipoItem.POCION, 0, 0, 5, 0, 0.1);
+	Item ArmaduraCuero = new Item("Armadura de cuero", TipoItem.ARMADURA, 0, 0, 0, 5, 0.3);
+	
+	comun.add(Espada);
+    comun.add(Daga);
+    comun.add(Catana);
+    comun.add(Arco);
+    comun.add(Cura);
+    comun.add(ArmaduraCuero);
+	
+    
+    ArrayList<Item> raro = new ArrayList<Item>();
+	
+	Item Espada2 = new Item("Espada rara", TipoItem.ARMA, 0, 5, 0, 0, 0.9);
+	Item Daga2 = new Item("Daga rara", TipoItem.ARMA, 0, 5, 0, 0, 0.2);
+	Item Catana2 = new Item("Catana rara", TipoItem.ARMA, 0, 6, 0, 0, 0.5);
+	Item Arco2 = new Item("Arco raro", TipoItem.ARMA, 0, 5, 0, 0, 0.3);
+	Item Cura2 = new Item("Pocion de curacion (15p)", TipoItem.POCION, 0, 0, 15, 0, 0.2);
+	Item ArmaduraHierro = new Item("Armadura de hierro", TipoItem.ARMADURA, 0, 0, 0, 10, 0.6);
+	
+	comun.add(Espada2);
+    comun.add(Daga2);
+    comun.add(Catana2);
+    comun.add(Arco2);
+    comun.add(Cura2);
+    comun.add(ArmaduraHierro);
+    
+    ArrayList<Item> epico = new ArrayList<Item>();
+	
+   	Item Espada3 = new Item("Espada rara", TipoItem.ARMA, 0, 8, 0, 0, 0.9);
+   	Item Daga3 = new Item("Daga rara", TipoItem.ARMA, 0, 8, 0, 0, 0.2);
+   	Item Catana3 = new Item("Catana rara", TipoItem.ARMA, 0, 9, 0, 0, 0.5);
+   	Item Arco3 = new Item("Arco raro", TipoItem.ARMA, 0, 8, 0, 0, 0.3);
+   	Item Cura3 = new Item("Pocion de curacion (15p)", TipoItem.POCION, 0, 0, 30, 0, 0.2);
+   	Item ArmaduraOro = new Item("Armadura de oro", TipoItem.ARMADURA, 0, 0, 0, 15, 0.6);
+   	
+   	comun.add(Espada3);
+   	comun.add(Daga3);
+   	comun.add(Catana3);
+   	comun.add(Arco3);
+   	comun.add(Cura3);
+   	comun.add(ArmaduraOro);
+       
+     ArrayList<Item> legendario = new ArrayList<Item>();
+   	
+     Item Espada4 = new Item("Espada rara", TipoItem.ARMA, 0, 12, 0, 0, 0.9);
+     Item Daga4 = new Item("Daga rara", TipoItem.ARMA, 0, 12, 0, 0, 0.2);
+     Item Catana4 = new Item("Catana rara", TipoItem.ARMA, 0, 16, 0, 0, 0.5);
+     Item Arco4 = new Item("Arco raro", TipoItem.ARMA, 0, 12, 0, 0, 0.3);
+     Item Cura4 = new Item("Pocion de curacion (15p)", TipoItem.POCION, 0, 0, 50, 0, 0.2);
+     Item ArmaduraDragon = new Item("Armadura de oro", TipoItem.ARMADURA, 0, 0, 0, 30, 0.6);
+      	
+     comun.add(Espada4);
+     comun.add(Daga4);
+     comun.add(Catana4);
+     comun.add(Arco4);
+     comun.add(Cura4);
+     comun.add(ArmaduraDragon);
+	}
+
+	public String getNombre() {
+		return nombre;
+	}
+
+	public void setNombre(String nombre) {
+		this.nombre = nombre;
+	}
+
+	public TipoItem getTipo() {
+		return tipo;
+	}
+
+	public void setTipo(TipoItem tipo) {
+		this.tipo = tipo;
+	}
+
+	public Integer getBonustohit() {
+		return bonustohit;
+	}
+
+	public void setBonustohit(Integer bonustohit) {
+		this.bonustohit = bonustohit;
+	}
+
+	public Integer getDaño() {
+		return daño;
+	}
+
+	public void setDaño(Integer daño) {
+		this.daño = daño;
+	}
+
+	public Double getPeso() {
+		return peso;
+	}
+
+	public void setPeso(Double peso) {
+		this.peso = peso;
+	}
+
+	public ArrayList<Item> getComun() {
+		return comun;
+	}
+
+	public void setComun(ArrayList<Item> comun) {
+		this.comun = comun;
+	}
+
+	public Item getEspada() {
+		return Espada;
+	}
+
+	public void setEspada(Item espada) {
+		Espada = espada;
+	}
+>>>>>>> 851a95ac0f129475c5031a28192ae9748b84f69a
 
 }
 
