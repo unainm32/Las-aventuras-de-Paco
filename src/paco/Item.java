@@ -22,7 +22,7 @@ public class Item {
 	private Integer defensa;
 	private Double peso;
 	
-<<<<<<< HEAD
+
 
 	
 	// Pociones (Curarse, bonificacione de stast, invisibilidad?...)
@@ -34,7 +34,7 @@ public class Item {
 	// Gemas (Gema de poderes?)
 	// Economia (Dinero, con sistema de mercado (Otra fumada?))
 	// Mochila (info en "Inventario")
-=======
+
 	
 	public Item(String nombre, TipoItem tipo, Integer bonustohit, Integer daño, Integer cura, Integer defensa, Double peso) {
 		super();
@@ -169,7 +169,7 @@ public class Item {
 	public void setEspada(Item espada) {
 		Espada = espada;
 	}
->>>>>>> 851a95ac0f129475c5031a28192ae9748b84f69a
+
 
 }
 
