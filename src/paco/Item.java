@@ -21,9 +21,18 @@ public class Item {
 	private Integer cura;
 	private Integer defensa;
 	private Double peso;
+	private static Estadisticas bonofuerza;
+	private static Estadisticas bonodestreza;
+	private static Estadisticas bonoconstitucion;
+	private static Estadisticas bonosabiduria;
+	private static Estadisticas bonointeligencia;
+	private static Estadisticas bonocarisma;
 	
 	
-	public Item(String nombre, TipoItem tipo, Integer bonustohit, Integer daño, Integer cura, Integer defensa, Double peso) {
+
+	
+	public Item(String nombre, TipoItem tipo, Integer bonustohit, Integer daño, Integer cura, Integer defensa,
+			Double peso) {
 		super();
 		this.nombre = nombre;
 		this.tipo = tipo;
@@ -33,16 +42,20 @@ public class Item {
 		this.defensa = defensa;
 		this.peso = peso;
 	}
-	
+
+
+
+
 	public static void items() {
 	ArrayList<Item> comun = new ArrayList<Item>();
 	
-	Item Espada = new Item("Espada comun", TipoItem.ARMA, 0, 2,0, 0, 0.9);
-	Item Daga = new Item("Daga comun", TipoItem.ARMA, 0, 2, 0, 0, 0.2);
-	Item Catana = new Item("Catana comun", TipoItem.ARMA, 0, 3, 0, 0, 0.5);
-	Item Arco = new Item("Arco comun", TipoItem.ARMA, 0, 2, 0, 0, 0.3);
-	Item Cura = new Item("Pocion de curacion (5p)", TipoItem.POCION, 0, 0, 5, 0, 0.1);
-	Item ArmaduraCuero = new Item("Armadura de cuero", TipoItem.ARMADURA, 0, 0, 0, 5, 0.3);
+	Item Espada = new Item("Espada comun", TipoItem.ARMA, 0, 2, 0, 0, 0.9, bonofuerza, bonodestreza, 0, 0, 0, 0);
+	Item Daga = new Item("Daga comun", TipoItem.ARMA, 0, 2, 0, 0, 0.2, bonofuerza, bonodestreza, 0, 0, 0, 0);
+	Item Catana = new Item("Catana comun", TipoItem.ARMA, 0, 3, 0, 0, 0.5, bonofuerza, bonodestreza, 0, 0, 0, 0);
+	Item Arco = new Item("Arco comun", TipoItem.ARMA, 0, 2, 0, 0, 0.3, bonofuerza, bonodestreza, 0, 0, 0, 0);
+	Item Cura = new Item("Pocion de curacion (5p)", TipoItem.POCION, 0, 0, 5, 0, 0.1, bonofuerza, bonodestreza, 0, 0, 0, 0);
+	Item ArmaduraCuero = new Item("Armadura de cuero", TipoItem.ARMADURA, 0, 0, 0, 5, 0.3, bonofuerza, bonodestreza, 0, 0, 0, 0);
+	Item LibroFuerza = new Item("Libro de boost de fuerza", TipoItem.ARMADURA, 0, 0 , 0, 5, 0.3, 0, 0, 0, 0, 0, 0);
 	
 	comun.add(Espada);
     comun.add(Daga);
@@ -101,61 +114,188 @@ public class Item {
      comun.add(ArmaduraDragon);
 	}
 
+
+
+
 	public String getNombre() {
 		return nombre;
 	}
+
+
+
 
 	public void setNombre(String nombre) {
 		this.nombre = nombre;
 	}
 
+
+
+
 	public TipoItem getTipo() {
 		return tipo;
 	}
+
+
+
 
 	public void setTipo(TipoItem tipo) {
 		this.tipo = tipo;
 	}
 
+
+
+
 	public Integer getBonustohit() {
 		return bonustohit;
 	}
+
+
+
 
 	public void setBonustohit(Integer bonustohit) {
 		this.bonustohit = bonustohit;
 	}
 
+
+
+
 	public Integer getDaño() {
 		return daño;
 	}
+
+
+
 
 	public void setDaño(Integer daño) {
 		this.daño = daño;
 	}
 
+
+
+
+	public Integer getCura() {
+		return cura;
+	}
+
+
+
+
+	public void setCura(Integer cura) {
+		this.cura = cura;
+	}
+
+
+
+
+	public Integer getDefensa() {
+		return defensa;
+	}
+
+
+
+
+	public void setDefensa(Integer defensa) {
+		this.defensa = defensa;
+	}
+
+
+
+
 	public Double getPeso() {
 		return peso;
 	}
+
+
+
 
 	public void setPeso(Double peso) {
 		this.peso = peso;
 	}
 
-	public ArrayList<Item> getComun() {
-		return comun;
+
+
+
+	public Estadisticas getBonofuerza() {
+		return bonofuerza;
 	}
 
-	public void setComun(ArrayList<Item> comun) {
-		this.comun = comun;
+
+
+
+	public void setBonofuerza(Estadisticas bonofuerza) {
+		this.bonofuerza = bonofuerza;
 	}
 
-	public Item getEspada() {
-		return Espada;
+
+
+
+	public Estadisticas getBonodestreza() {
+		return bonodestreza;
 	}
 
-	public void setEspada(Item espada) {
-		Espada = espada;
+
+
+
+	public void setBonodestreza(Estadisticas bonodestreza) {
+		this.bonodestreza = bonodestreza;
 	}
 
+
+
+
+	public Estadisticas getBonoconstitucion() {
+		return bonoconstitucion;
+	}
+
+
+
+
+	public void setBonoconstitucion(Estadisticas bonoconstitucion) {
+		this.bonoconstitucion = bonoconstitucion;
+	}
+
+
+
+
+	public Estadisticas getBonosabiduria() {
+		return bonosabiduria;
+	}
+
+
+
+
+	public void setBonosabiduria(Estadisticas bonosabiduria) {
+		this.bonosabiduria = bonosabiduria;
+	}
+
+
+
+
+	public Estadisticas getBonointeligencia() {
+		return bonointeligencia;
+	}
+
+
+
+
+	public void setBonointeligencia(Estadisticas bonointeligencia) {
+		this.bonointeligencia = bonointeligencia;
+	}
+
+
+
+
+	public Estadisticas getBonocarisma() {
+		return bonocarisma;
+	}
+
+
+
+
+	public void setBonocarisma(Estadisticas bonocarisma) {
+		this.bonocarisma = bonocarisma;
+	}
+
+	
 }
 
