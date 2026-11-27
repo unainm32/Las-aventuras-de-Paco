@@ -22,7 +22,7 @@ public class Personaje {
 		this.nivel = nivel;
 		this.clase = clase;
 		this.tipoarmadura = tipoarmadura;
-//		this.armor = calculadordearmor();
+		this.armor = calculadordearmor();
 		this.est = est;
 		this.vida_total = calculadordevida();
 		this.vida = this.vida_total;
@@ -36,33 +36,33 @@ public class Personaje {
 		return vida_total;
 	}
 	
-//	public int calculadordearmor() {
-//		
-//		int bondestreza = 0;
-//		
-//		if (tipoarmadura == TipoArmadura.SINARM) {
-//			
-//			armor = 10 + est.getBonodestreza();
-//			
-//		} else if (tipoarmadura == TipoArmadura.ARMLIGERA) {
-//			
-//			armor = tipoarmadura.getArmor() + est.getBonodestreza();
-//			
-//		} else if (tipoarmadura == TipoArmadura.ARMMEDIANA) {
-//			
-//			if (est.getBonodestreza() > 2) {
-//				bondestreza = 2;
-//				armor = tipoarmadura.getArmor() + bondestreza;
-//			} else {
-//				armor = tipoarmadura.getArmor() + est.getBonodestreza();
-//			}
-//			
-//		} else  if (tipoarmadura == TipoArmadura.ARMPESADA){
-//			armor = tipoarmadura.getArmor();
-//		}
-//		
-//		return armor;
-//	}
+	public int calculadordearmor() {
+		
+		int bondestreza = 0;
+		
+		if (tipoarmadura == TipoArmadura.SINARM) {
+			
+			armor = 10 + est.getBonodestreza();
+			
+		} else if (tipoarmadura == TipoArmadura.ARMLIGERA) {
+			
+			armor = tipoarmadura.getArmor() + est.getBonodestreza();
+			
+		} else if (tipoarmadura == TipoArmadura.ARMMEDIANA) {
+			
+			if (est.getBonodestreza() > 2) {
+				bondestreza = 2;
+				armor = tipoarmadura.getArmor() + bondestreza;
+			} else {
+				armor = tipoarmadura.getArmor() + est.getBonodestreza();
+			}
+			
+		} else  if (tipoarmadura == TipoArmadura.ARMPESADA){
+			armor = tipoarmadura.getArmor();
+		}
+		
+		return armor;
+	}
 
 
 	public String getNombre() {

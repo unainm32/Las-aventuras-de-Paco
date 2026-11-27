@@ -1,5 +1,6 @@
 package paco;
 
+import java.awt.Color;
 import java.util.Scanner;
 
 public class CreadorDePersonaje {
@@ -65,12 +66,12 @@ public class CreadorDePersonaje {
 			System.out.println("Tienes " + puntosAtributos + " puntos de atributo para agregar a las stast que quieras: ");
 			System.out.println("");
 			System.out.println("============= STAST =============");
-			System.out.println("1- Fuerza ("+fuerza+")");
-			System.out.println("2- Destreza ("+destreza+")");
-			System.out.println("3- Constitucion ("+constitucion+")");
-			System.out.println("4- Sabiduria ("+sabiduria+")");
-			System.out.println("5- Inteligecia ("+inteligencia+")");
-			System.out.println("6- Carisma ("+carisma+")");
+			System.out.println("1- " + Colores.ROJO_BRILLANTE+ "Fuerza "+Colores.RESET+ "("+ fuerza + ")");
+			System.out.println("2- "+Colores.VERDE_BRILLANTE+"Destreza "+Colores.RESET+"("+destreza+")");
+			System.out.println("3- "+Colores.AZUL_BRILLANTE+"Constitucion "+Colores.RESET+ "("+constitucion+")");
+			System.out.println("4- "+Colores.CIAN_BRILLANTE+"Sabiduria "+Colores.RESET+"("+sabiduria+")");
+			System.out.println("5- "+Colores.AMARILLO_BRILLANTE+"Inteligecia "+Colores.RESET+"("+inteligencia+")");
+			System.out.println("6- "+Colores.MAGENTA_BRILLANTE+"Carisma "+Colores.RESET+"("+carisma+")");
 			System.out.println("=================================");
 
 			atributos = teklatua.nextLine();
@@ -78,7 +79,7 @@ public class CreadorDePersonaje {
 			switch (atributos) {
 			case "1": {
 				System.out.println(" ");
-				System.out.println("Mete la FUERZA que quieres agregar: ");
+				System.out.println("Mete la" + Colores.ROJO_BRILLANTE+ " Fuerza" +Colores.RESET+ " que quieres agregar: ");
 				suma = teklatua.nextInt();
 				fuerza = fuerza + suma;
 				puntosAtributos = puntosAtributos - suma;
@@ -87,7 +88,7 @@ public class CreadorDePersonaje {
 			}
 			case "2": {
 				System.out.println(" ");
-				System.out.println("Mete la DESTREZA que quieres agregar: ");
+				System.out.println("Mete la "+Colores.VERDE_BRILLANTE+"Destreza"+Colores.RESET+" que quieres agregar: ");
 				suma = teklatua.nextInt();
 				destreza = destreza + suma;
 				puntosAtributos = puntosAtributos - suma;
@@ -96,7 +97,7 @@ public class CreadorDePersonaje {
 			}
 			case "3": {
 				System.out.println(" ");
-				System.out.println("Mete la CONSTITUCION que quieres agregar: ");
+				System.out.println("Mete la "+Colores.AZUL_BRILLANTE+"Constitucion"+Colores.RESET+ " que quieres agregar: ");
 				suma = teklatua.nextInt();
 				constitucion = constitucion + suma;
 				puntosAtributos = puntosAtributos - suma;
@@ -105,7 +106,7 @@ public class CreadorDePersonaje {
 			}
 			case "4": {
 				System.out.println("");
-				System.out.println("Mete la SABIDURIA que quieres agregar: ");
+				System.out.println("Mete la "+Colores.CIAN_BRILLANTE+"Sabiduria"+Colores.RESET+" que quieres agregar: ");
 				suma = teklatua.nextInt();
 				sabiduria = sabiduria + suma;
 				puntosAtributos = puntosAtributos - suma;
@@ -114,7 +115,7 @@ public class CreadorDePersonaje {
 			}
 			case "5": {
 				System.out.println(" ");
-				System.out.println("Mete la INTELIGENCIA que quieres agregar: ");
+				System.out.println("Mete la "+Colores.AMARILLO_BRILLANTE+"Inteligecia "+Colores.RESET+" que quieres agregar: ");
 				suma = teklatua.nextInt();
 				inteligencia = inteligencia + suma;
 				puntosAtributos = puntosAtributos - suma;
@@ -123,7 +124,7 @@ public class CreadorDePersonaje {
 			}
 			case "6": {
 				System.out.println(" ");
-				System.out.println("Mete la CARISMA que quieres agregar: ");
+				System.out.println("Mete la "+Colores.MAGENTA_BRILLANTE+"Carisma"+Colores.RESET+" que quieres agregar: ");
 				suma = teklatua.nextInt();
 				carisma = carisma + suma;
 				puntosAtributos = puntosAtributos - suma;
@@ -131,13 +132,14 @@ public class CreadorDePersonaje {
 				break;
 			}
 			default: {
-				System.out.println("Opción no válida.");
+				System.out.println(Colores.ROJO+"Opción no válida."+Colores.RESET);
 				break;
 			}
 			}
 		} while (puntosAtributos != 0);
 		
 		Estadisticas est = new Estadisticas(fuerza, destreza, constitucion, sabiduria, inteligencia, carisma);
+		
 		
 		Personaje pers = new Personaje(nombre, apellido, 1, clase, armor, carisma, est, 0, 0);
 		
