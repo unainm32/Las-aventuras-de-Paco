@@ -11,21 +11,27 @@ public class Personaje {
 	private Integer vida;
 	private Integer vida_total;
 	
+	private Integer peso_max;
+	
 	private Estadisticas est;
 	
 	
 
-	public Personaje(String nombre, String apellido, Integer nivel, TipoClase clase, TipoArmadura tipoarmadura, Integer armor,Estadisticas est, Integer vida_total, Integer vida) {
+	public Personaje(String nombre, String apellido, Integer nivel, TipoClase clase, TipoArmadura tipoarmadura,Estadisticas est, Integer vida_total, Integer vida, Integer armor) {
 		super();
 		this.nombre = nombre;
 		this.apellido = apellido;
 		this.nivel = nivel;
 		this.clase = clase;
 		this.tipoarmadura = tipoarmadura;
+
 		this.armor = calculadordearmor();
+
 		this.est = est;
 		this.vida_total = calculadordevida();
 		this.vida = this.vida_total;
+		this.armor = calculadordearmor();
+		this.peso_max = calculadordepesmax();
 	}
 
 	
@@ -36,6 +42,15 @@ public class Personaje {
 		return vida_total;
 	}
 	
+
+	public int calculadordepesmax() {
+		
+		peso_max = est.getFuerza() * 15;
+		
+		return peso_max;
+	}
+	
+
 	public int calculadordearmor() {
 		
 		int bondestreza = 0;
@@ -136,10 +151,14 @@ public class Personaje {
 
 	public void info() {
 		System.out.println(" ");
-		System.out.println("=== Ficha de Personaje ===");
+		System.out.println("════════════════════════════════════════");
+		System.out.println("       --- Ficha de Personaje ---       ");
+		System.out.println("════════════════════════════════════════");
 		System.out.println("  ");
 		
-		System.out.println("={     "+vida + "/"+ vida_total+"     }=");
+		System.out.println("            ={     "+vida + "/"+ vida_total+"     }=");
+		System.out.println("={            <●●●●●●●●●●>            }=");
+//		System.out.println("={    		 <●●●●●●○○○○>     }=");
 		System.out.println("Armadura: "+armor);
 		
 		System.out.println(" ");
@@ -150,7 +169,11 @@ public class Personaje {
 		System.out.println("Tipo de armadura: "+tipoarmadura);
 		System.out.println(" ");
 		
-		System.out.println("--- Estadisticas ---");
+		System.out.println("");
+		
+		System.out.println("════════════════════════════════════════");
+		System.out.println("         --- Estadisticas ---           ");
+		System.out.println("════════════════════════════════════════");
 		System.out.println(" ");
 		
 		System.out.println("Fuerza: "+est.getFuerza()+" ||bonus: "+est.getBonofuerza());
@@ -159,6 +182,7 @@ public class Personaje {
 		System.out.println("Sabiduria: "+est.getSabiduria()+" ||bonus: "+est.getBonosabiduria());
 		System.out.println("Inteligencia: "+est.getInteligencia()+" ||bonus: "+est.getBonointeligencia());
 		System.out.println("Carisma: "+est.getCarisma()+" ||bonus: "+est.getBonocarisma());
+		System.out.println("════════════════════════════════════════");
 		
 	}
 	
