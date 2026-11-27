@@ -147,7 +147,7 @@ public class Item {
 	    legendario.add(new Item("Excalibur", TipoItem.ARMA, 0, 22, 0, 2, 1.0, bonofuerza, bonodestreza)); // Daño + algo de defensa
 	    legendario.add(new Item("Martillo de Thor", TipoItem.ARMA, 0, 25, 0, 0, 2.0, bonofuerza, bonodestreza));
 	    
-	    // Armas legendarias "Meme"
+	    // Armas legendarias "MEME"
 	    legendario.add(new Item("Un paraguas normal y corriente", TipoItem.ARMA, 0, 40, 0, 0, 0.3, bonofuerza, bonodestreza));
 	    legendario.add(new Item("Sarten de hierro de la abuela", TipoItem.ARMA, 0, 35, 0, 5, 0.8, bonofuerza, bonodestreza));
 	    legendario.add(new Item("Palo con forma de espada", TipoItem.ARMA, 0, 50, 0, 0, 0.1, bonofuerza, bonodestreza));

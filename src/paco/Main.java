@@ -34,8 +34,12 @@ public class Main {
 				break;
 
 			case 2:
-
-				// mandar al jugador a la partida (creamos otro archivo .java para esto? o en el main mismo?)
+				
+				if (pers1 != null) {
+					Jugar.main(args);
+					} else {
+						System.out.println("No tienes ningun personaje creado");
+					}
 				// Sistema de guardado? (Hablan con Ander xD)
 
 				break;

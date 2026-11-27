@@ -11,6 +11,20 @@ public class Inventario {
 			   de capacidad de espacio, no solo la limitacion del peso, que eso ya es curro, implementar tambien por espacio del imventario
 			   es facil(creo)*/
 
+		int capacidadMax = 0, inventarioActual = 0;
+		double pesoMax = 0.0, pesoActual = 0.0;
+		
+		
+		if (mochilaNorm == true) {
+			capacidadMax = 15;
+		}
+		if (inventarioActual == capacidadMax) {
+			System.out.println("Tienes el inventario lleno, no puedes coger nada más");
+		}
+		if (pesoActual == pesoMax) {
+			System.out.println("Llevas mas peso de lo que tu cuerpo puede, se ha reducido las stats de agilidad");
+			System.out.println("y  te cuesta mas escapar de los enemigos y tambien defenderte y esquivar sus ataques");
+		}
 		ArrayList<Item> inventario = new ArrayList<>();
 	}
 
