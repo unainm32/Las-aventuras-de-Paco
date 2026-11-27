@@ -78,7 +78,7 @@ public class CreadorDePersonaje {
 		
 		Estadisticas est = new Estadisticas(fuerza, destreza, constitucion, sabiduria, inteligencia, carisma);
 		
-		Personaje pers = new Personaje(nombre, apellido, 1, clase, armor, carisma, est, 0, 0);
+		Personaje pers = new Personaje(nombre, apellido, 1, clase, armor, est, 0, 0, destreza);
 		
 		System.out.println(pers.toString());
 		

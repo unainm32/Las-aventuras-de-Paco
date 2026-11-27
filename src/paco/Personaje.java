@@ -15,17 +15,17 @@ public class Personaje {
 	
 	
 
-	public Personaje(String nombre, String apellido, Integer nivel, TipoClase clase, TipoArmadura tipoarmadura, Integer armor,Estadisticas est, Integer vida_total, Integer vida) {
+	public Personaje(String nombre, String apellido, Integer nivel, TipoClase clase, TipoArmadura tipoarmadura,Estadisticas est, Integer vida_total, Integer vida, Integer armor) {
 		super();
 		this.nombre = nombre;
 		this.apellido = apellido;
 		this.nivel = nivel;
 		this.clase = clase;
 		this.tipoarmadura = tipoarmadura;
-		this.armor = calculadordearmor();
 		this.est = est;
 		this.vida_total = calculadordevida();
 		this.vida = this.vida_total;
+		this.armor = calculadordearmor();
 	}
 
 	

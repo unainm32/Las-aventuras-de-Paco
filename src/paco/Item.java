@@ -291,30 +291,9 @@ public class Item {
 	}
 
 
-
-
-
-	public void setBonofuerza(Integer bonofuerza) {
-		this.bonofuerza = bonofuerza;
-	}
-
-
-
-
-
 	public Integer getBonodestreza() {
 		return bonodestreza;
 	}
-
-
-
-
-
-	public void setBonodestreza(Integer bonodestreza) {
-		this.bonodestreza = bonodestreza;
-	}
-
-
 	
 }
 
