@@ -22,6 +22,7 @@ public class Personaje {
 		this.nivel = nivel;
 		this.clase = clase;
 		this.tipoarmadura = tipoarmadura;
+
 		this.est = est;
 		this.vida_total = calculadordevida();
 		this.vida = this.vida_total;
