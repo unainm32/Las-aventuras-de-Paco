@@ -11,6 +11,8 @@ public class Personaje {
 	private Integer vida;
 	private Integer vida_total;
 	
+	private Integer peso_max;
+	
 	private Estadisticas est;
 	
 	
@@ -27,6 +29,7 @@ public class Personaje {
 		this.vida_total = calculadordevida();
 		this.vida = this.vida_total;
 		this.armor = calculadordearmor();
+		this.peso_max = calculadordepesmax();
 	}
 
 	
@@ -35,6 +38,13 @@ public class Personaje {
 		vida_total = (clase.getDadoDeVida() + est.getBonoconstitucion()) * nivel;
 		
 		return vida_total;
+	}
+	
+	public int calculadordepesmax() {
+		
+		peso_max = est.getFuerza() * 15;
+		
+		return peso_max;
 	}
 	
 	public int calculadordearmor() {
@@ -137,10 +147,14 @@ public class Personaje {
 
 	public void info() {
 		System.out.println(" ");
-		System.out.println("=== Ficha de Personaje ===");
+		System.out.println("════════════════════════════════════════");
+		System.out.println("       --- Ficha de Personaje ---       ");
+		System.out.println("════════════════════════════════════════");
 		System.out.println("  ");
 		
-		System.out.println("={     "+vida + "/"+ vida_total+"     }=");
+		System.out.println("            ={     "+vida + "/"+ vida_total+"     }=");
+		System.out.println("={            <●●●●●●●●●●>            }=");
+//		System.out.println("={    		 <●●●●●●○○○○>     }=");
 		System.out.println("Armadura: "+armor);
 		
 		System.out.println(" ");
@@ -151,7 +165,11 @@ public class Personaje {
 		System.out.println("Tipo de armadura: "+tipoarmadura);
 		System.out.println(" ");
 		
-		System.out.println("--- Estadisticas ---");
+		System.out.println("");
+		
+		System.out.println("════════════════════════════════════════");
+		System.out.println("         --- Estadisticas ---           ");
+		System.out.println("════════════════════════════════════════");
 		System.out.println(" ");
 		
 		System.out.println("Fuerza: "+est.getFuerza()+" ||bonus: "+est.getBonofuerza());
@@ -160,6 +178,7 @@ public class Personaje {
 		System.out.println("Sabiduria: "+est.getSabiduria()+" ||bonus: "+est.getBonosabiduria());
 		System.out.println("Inteligencia: "+est.getInteligencia()+" ||bonus: "+est.getBonointeligencia());
 		System.out.println("Carisma: "+est.getCarisma()+" ||bonus: "+est.getBonocarisma());
+		System.out.println("════════════════════════════════════════");
 		
 	}
 	
