@@ -36,7 +36,7 @@ public class Main {
 			case 2:
 				
 				if (pers1 != null) {
-					Jugar.main(args);
+					Jugar.Juparpartida(pers1);
 					} else {
 						System.out.println("No tienes ningun personaje creado");
 					}
