@@ -13,6 +13,7 @@ public class Inventario {
 
 		int capacidadMax = 0, inventarioActual = 0;
 		double pesoMax = 0.0, pesoActual = 0.0;
+		boolean mochilaNorm = false;
 		
 		
 		if (mochilaNorm == true) {
