@@ -44,15 +44,7 @@ public class Jugar {
 	        }
 	    }
 
-	    System.out.println("");
-	    System.out.println(Colores.NARANJA + "Eres un fiel guerrero del reino de *** y te han enviado a explorar las montañas de Norte tras ser");
-	    System.out.println("informado de una catastrofe del grupo de exploracion. Te adentras a las montañas y la niebla te deja aturdido");
-	    System.out.println("y pierdes la orientacion. Tras un rato buscas el mapa en la mochila, pero te lo has dejado en casa. Tras un");
-	    System.out.println("rato caminando te encuentras a uno de los supervivientes del grupo de exploracion." + Colores.RESET);
-	    System.out.println("");
-	    System.out.println(Colores.formatearFrase("Paco: Hola viajero, te veo algo perdido en estas montañas, que te trae por aqui?"));
-	    System.out.println(Colores.formatearJugador(pers1.getNombre() + ": Me manda el reino a investigar el suceso con del grupo de exploracion", pers1));
-
+	    
 		System.out.println("");
 		System.out.println(Colores.NARANJA+"Eres un fiel guerrero del reino de *** y te han enviado a explorar las montañas de Norte tras ser");
 		System.out.println("informado de una catastrofe del grupo de exploracion. Te adentras a las montañas confiado aunque la niebla te deja aturdido");
