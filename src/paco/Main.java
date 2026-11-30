@@ -25,6 +25,7 @@ public class Main {
 			System.out.println("2. Empezar partida");
 			System.out.println("3. Ver personaje");
 			System.out.println("4. Continuar partida guardada");
+			System.out.println("5. Eliminar personaje");
 			System.out.println("0. Salir");
 			System.out.println(" -----------------------------");
 			System.out.println("  ");
@@ -71,6 +72,24 @@ public class Main {
 					Guardado.guardarPartida(pers1);
 				} else {
 					System.out.println("No hay ninguna partida guardada.");
+				}
+				break;
+				
+			case 5:
+
+				if (pers1 == null) {
+					System.out.println("No tienes ningun personaje creado para eliminar.");
+				} else {
+					teclado.nextLine();
+					System.out.println(Colores.error("¿Seguro que quieres eliminar a " + pers1.getNombre() + " y borrar la partida guardada? (Si/No)"));
+					String conf = teclado.nextLine();
+					if (conf.equalsIgnoreCase("si")) {
+						pers1 = null;
+						Guardado.borrarPartida();
+						System.out.println("Personaje y partida guardada eliminados.");
+					} else {
+						System.out.println("Eliminacion cancelada.");
+					}
 				}
 				break;
 

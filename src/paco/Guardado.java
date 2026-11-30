@@ -33,5 +33,13 @@ public class Guardado {
             System.out.println(Colores.error("No se pudo cargar la partida guardada: " + e.getMessage()));
             return null;
         }
+        
+    }
+    public static boolean borrarPartida() {
+        File archivo = new File(RUTA_GUARDADO);
+        if (!archivo.exists()) {
+            return false;
+        }
+        return archivo.delete();
     }
 }
