@@ -14,13 +14,18 @@ public class Personaje implements Serializable {
 	private Integer armor;
 	private Integer vida;
 	private Integer vida_total;
-	
+
 	private Integer peso_max;
+	private Item arma_equipada;
+	private Item armadura_equipada;
+	private Item escudo_equipado;
+
 	private Inventario inventario;
-	
+
 	private Estadisticas est;
-	
-	public Personaje(String nombre, String apellido, Integer nivel, TipoClase clase, TipoArmadura tipoarmadura, Estadisticas est, Integer vida_total, Integer vida, Integer armor) {
+
+	public Personaje(String nombre, String apellido, Integer nivel, TipoClase clase, TipoArmadura tipoarmadura,
+			Estadisticas est, Integer vida_total, Integer vida, Integer armor) {
 		super();
 		this.nombre = nombre;
 		this.apellido = apellido;
@@ -48,17 +53,15 @@ public class Personaje implements Serializable {
 
 	public int calculadordearmor() {
 		int bondestreza = 0;
-		
+
 		if (tipoarmadura == TipoArmadura.SINARM) {
 			armor = 10 + est.getBonodestreza();
-		} else if (tipoarmadura == TipoArmadura.ARMLIGERA) {
-			
-		} else if (tipoarmadura == TipoArmadura.ESCUDO)  { 
-			
+		} else if (tipoarmadura == TipoArmadura.ESCUDO) {
+
 			armor = 10 + est.getBonodestreza();
-		}
-		 else if (tipoarmadura == TipoArmadura.ARMLIGERA) {
 			
+		} else if (tipoarmadura == TipoArmadura.ARMLIGERA) {
+
 			armor = tipoarmadura.getArmor() + est.getBonodestreza();
 		} else if (tipoarmadura == TipoArmadura.ARMMEDIANA) {
 			if (est.getBonodestreza() > 2) {
@@ -70,7 +73,7 @@ public class Personaje implements Serializable {
 		} else if (tipoarmadura == TipoArmadura.ARMPESADA) {
 			armor = tipoarmadura.getArmor();
 		}
-		
+
 		return armor;
 	}
 
@@ -136,12 +139,12 @@ public class Personaje implements Serializable {
 		System.out.println("       --- Ficha de Personaje ---       ");
 		System.out.println("════════════════════════════════════════");
 		System.out.println("  ");
-		
+
 		System.out.println("            ={     " + vida + "/" + vida_total + "     }=");
 		System.out.println("={            <●●●●●●●●●●>            }=");
 //		System.out.println("={    		 <●●●●●●○○○○>     }=");
 		System.out.println("Armadura: " + armor);
-		
+
 		System.out.println(" ");
 		System.out.println("Nombre: " + nombre);
 		System.out.println("Apellido: " + apellido);
@@ -149,14 +152,14 @@ public class Personaje implements Serializable {
 		System.out.println("Clase: " + clase);
 		System.out.println("Tipo de armadura: " + tipoarmadura);
 		System.out.println(" ");
-		
+
 		System.out.println("");
-		
+
 		System.out.println("════════════════════════════════════════");
 		System.out.println("         --- Estadisticas ---           ");
 		System.out.println("════════════════════════════════════════");
 		System.out.println(" ");
-		
+
 		System.out.println("Fuerza: " + est.getFuerza() + " ||bonus: " + est.getBonofuerza());
 		System.out.println("Destreza: " + est.getDestreza() + " ||bonus: " + est.getBonodestreza());
 		System.out.println("Constitucion: " + est.getConstitucion() + " ||bonus: " + est.getBonoconstitucion());
