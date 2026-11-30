@@ -1,7 +1,10 @@
 package paco;
 
-public class Estadisticas {
+import java.io.Serializable;
 
+public class Estadisticas implements Serializable {
+
+	private static final long serialVersionUID = 1L;
 	
 	// stas normales
 

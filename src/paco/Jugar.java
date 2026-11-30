@@ -34,26 +34,98 @@ public class Jugar {
 		}}
 	
 	public static void EmpezarJugar(Personaje pers1) {
-	    if (pers1.getClase() == TipoClase.ARTIFICE) {
-	        Item itemArtifice = Item.obtenerItem("Frasco de acido debil");
-	        if (itemArtifice != null && pers1.getInventario().agregarItem(itemArtifice)) {
-	            System.out.println(Colores.formatearJugador(
-	                "Por ser Artífice, llevas contigo: " + itemArtifice.getNombre(),
-	                pers1
-	            ));
-	        }
+	    asignarEquipoInicial(pers1);
+
+	    System.out.println("");
+	    System.out.println(Colores.NARANJA + "Eres un fiel guerrero del reino de *** y te han enviado a explorar las montañas de Norte tras ser");
+	    System.out.println("informado de una catastrofe del grupo de exploracion. Te adentras a las montañas y la niebla te deja aturdido");
+	    System.out.println("y pierdes la orientacion. Tras un rato buscas el mapa en la mochila, pero te lo has dejado en casa. Tras un");
+	    System.out.println("rato caminando te encuentras a uno de los supervivientes del grupo de exploracion." + Colores.RESET);
+	    System.out.println("");
+	    System.out.println(Colores.formatearFrase("Paco: Hola viajero, te veo algo perdido en estas montañas, que te trae por aqui?"));
+	    System.out.println(Colores.formatearJugador(pers1.getNombre() + ": Me manda el reino a investigar el suceso con del grupo de exploracion", pers1));
+	}
+
+	private static void asignarEquipoInicial(Personaje pers1) {
+	    if (pers1 == null || pers1.getClase() == null || pers1.getInventario() == null) {
+	        return;
 	    }
 
-	    
-		System.out.println("");
-		System.out.println(Colores.NARANJA+"Eres un fiel guerrero del reino de *** y te han enviado a explorar las montañas de Norte tras ser");
-		System.out.println("informado de una catastrofe del grupo de exploracion. Te adentras a las montañas confiado aunque la niebla te deja aturdido");
-		System.out.println("haciendote perder la orientacion. Tras un rato decides sacar el mapa de la mochila, pero te tragicamente lo has dejado en casa.");
-		System.out.println("Tras un rato caminando te encuentras a uno de los supervivientes del grupo de exploracion. Un hombrecillo algo palido, con una barba mal cortada."+Colores.RESET);
-		System.out.println("");
-		System.out.println(Colores.formatearFrase("Paco: Oh... Saludos viajero, te veo algo perdido en estas montañas, que te trae por aqui? "+"\033[3mExclama el explorador\033[0m"));
-		System.out.println(Colores.formatearFrase("\033[3mlevantandose de la roca en la cual estaba descansando.\033[0m"));
-		System.out.println(Colores.formatearJugador(pers1.getNombre()+": Soy un enviado del reino culla mision es investigar el suceso con del grupo de exploracion", pers1));
+	    switch (pers1.getClase()) {
+	        case CLÉRIGO:
+	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+	            equiparInicial(pers1, Item.crearPocion("Pocion de curacion (5p)"));
+	            break;
+
+	        case PALADIN:
+	            equiparInicial(pers1, Item.crearArma("Espada comun"));
+	            equiparInicial(pers1, Item.crearArmadura("Escudo de madera"));
+	            break;
+
+	        case MAGO:
+	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+	            equiparInicial(pers1, Item.crearArmadura("Tunica de tela"));
+	            break;
+
+	        case BÁRBARO:
+	            equiparInicial(pers1, Item.crearArma("Garrote de madera"));
+	            equiparInicial(pers1, Item.crearPocion("Vendas limpias"));
+	            break;
+
+	        case GUERRERO:
+	            equiparInicial(pers1, Item.crearArma("Espada comun"));
+	            equiparInicial(pers1, Item.crearArmadura("Armadura de cuero"));
+	            break;
+
+	        case MONJE:
+	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+	            equiparInicial(pers1, Item.crearPocion("Vendas limpias"));
+	            break;
+
+	        case PICARO:
+	            equiparInicial(pers1, Item.crearArma("Daga comun"));
+	            equiparInicial(pers1, Item.crearArmadura("Armadura de cuero"));
+	            break;
+
+	        case BARDO:
+	            equiparInicial(pers1, Item.crearArma("Daga comun"));
+	            equiparInicial(pers1, Item.crearPocion("Pocion de curacion (5p)"));
+	            break;
+
+	        case BRUJO:
+	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+	            equiparInicial(pers1, Item.crearPocion("Frasco de acido debil"));
+	            break;
+
+	        case DRUIDA:
+	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+	            equiparInicial(pers1, Item.crearPocion("Pocion de curacion (5p)"));
+	            break;
+
+	        case HECHICERO:
+	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+	            equiparInicial(pers1, Item.crearPocion("Frasco de acido debil"));
+	            break;
+
+	        case ARTIFICE:
+	            equiparInicial(pers1, Item.crearPocion("Frasco de acido debil"));
+	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+	            break;
+
+	        case EXPLORADOR:
+	            equiparInicial(pers1, Item.crearArma("Arco comun"));
+	            equiparInicial(pers1, Item.crearPocion("Vendas limpias"));
+	            break;
+	    }
+	}
+
+	private static void equiparInicial(Personaje pers1, Item item) {
+	    if (item != null && pers1.getInventario().agregarItem(item)) {
+	        System.out.println(Colores.formatearJugador(
+	            "Recibes para tu aventura: " + item.getNombre(),
+	            pers1
+	        ));
+	    }
 	}
 
 }

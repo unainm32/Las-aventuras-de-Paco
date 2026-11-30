@@ -1,8 +1,11 @@
 package paco;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class Item {
+public class Item implements Serializable {
+
+	private static final long serialVersionUID = 1L;
 
 		// Pociones (Curarse, bonificacione de stast, invisibilidad?...)
 		// Armas (Arma de corto alcance (espada, dagas...)  y largo alcance (arco))
@@ -50,14 +53,72 @@ public class Item {
 		this.bonodestreza = bonodestreza;
 	}
 	
-	public static Item obtenerItem(String nombreBuscado) {
-	    if ("Baston de aprendiz".equalsIgnoreCase(nombreBuscado)) {
-	        return new Item("Baston de aprendiz", TipoItem.ARMA, 0, 2, 0, null, 0, 0.4, 0, 0);
-	    }
-	    if ("Frasco de acido debil".equalsIgnoreCase(nombreBuscado)) {
-	        return new Item("Frasco de acido debil", TipoItem.POCION, 0, 4, 0, null, 0, 0.2, 0, 0);
-	    }
-	    return null;
+	public static Item crearArma(String nombre) {
+		if (nombre == null) {
+			return null;
+		}
+		switch (nombre.toLowerCase()) {
+			case "espada comun":
+				return new Item("Espada comun", TipoItem.ARMA, 0, 2, 0, null, 0, 0.9, bonofuerza, bonodestreza);
+			case "daga comun":
+				return new Item("Daga comun", TipoItem.ARMA, 0, 2, 0, null, 0, 0.2, bonofuerza, bonodestreza);
+			case "catana comun":
+				return new Item("Catana comun", TipoItem.ARMA, 0, 3, 0, null, 0, 0.5, bonofuerza, bonodestreza);
+			case "arco comun":
+				return new Item("Arco comun", TipoItem.ARMA, 0, 2, 0, null, 0, 0.3, bonofuerza, bonodestreza);
+			case "garrote de madera":
+				return new Item("Garrote de madera", TipoItem.ARMA, 0, 4, 0, null, 0, 1.4, bonofuerza, bonodestreza);
+			case "baston de aprendiz":
+				return new Item("Baston de aprendiz", TipoItem.ARMA, 0, 2, 0, null, 0, 0.4, bonofuerza, bonodestreza);
+			default:
+				return null;
+		}
+	}
+
+	public static Item crearArmadura(String nombre) {
+		if (nombre == null) {
+			return null;
+		}
+		switch (nombre.toLowerCase()) {
+			case "armadura de cuero":
+				return new Item("Armadura de cuero", TipoItem.ARMADURA, 0, 0, 0, TipoArmadura.ARMMEDIANA, 12, 0.3, 0, 0);
+			case "tunica de tela":
+				return new Item("Tunica de tela", TipoItem.ARMADURA, 0, 0, 0, TipoArmadura.ARMLIGERA, 11, 0.1, 0, 0);
+			case "escudo de madera":
+				return new Item("Escudo de madera", TipoItem.ARMADURA, 0, 0, 0, TipoArmadura.ESCUDO, 2, 0.4, 0, 0);
+			default:
+				return null;
+		}
+	}
+
+	public static Item crearPocion(String nombre) {
+		if (nombre == null) {
+			return null;
+		}
+		switch (nombre.toLowerCase()) {
+			case "pocion de curacion (5p)":
+				return new Item("Pocion de curacion (5p)", TipoItem.POCION, 0, 0, 5, null, 0, 0.1, 0, 0);
+			case "vendas limpias":
+				return new Item("Vendas limpias", TipoItem.POCION, 0, 0, 3, null, 0, 0.05, 0, 0);
+			case "frasco de acido debil":
+				return new Item("Frasco de acido debil", TipoItem.POCION, 0, 4, 0, null, 0, 0.2, 0, 0);
+			default:
+				return null;
+		}
+	}
+
+	public static Item crearLibro(String nombre) {
+		if (nombre == null) {
+			return null;
+		}
+		switch (nombre.toLowerCase()) {
+			case "libro de boost de fuerza":
+				return new Item("Libro de boost de fuerza", TipoItem.LIBRO, 0, 0, 0, null, 0, 0.3, 0, 0);
+			case "libro de boost de inteligencia":
+				return new Item("Libro de boost de inteligencia", TipoItem.LIBRO, 0, 0, 0, null, 0, 0.3, 0, 0);
+			default:
+				return null;
+		}
 	}
 
 

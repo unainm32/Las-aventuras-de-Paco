@@ -2,7 +2,11 @@ package paco;
 
 import java.util.ArrayList;
 
-public class Inventario {
+import java.io.Serializable;
+
+public class Inventario implements Serializable {
+
+	private static final long serialVersionUID = 1L;
 
     private ArrayList<Item> items = new ArrayList<>();
     private int capacidadMax = 10;

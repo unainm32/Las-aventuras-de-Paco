@@ -9,7 +9,14 @@ public class Main {
 
 		Scanner teclado = new Scanner(System.in);
 		int elec = 10000;
-		Personaje pers1 = null;
+		Personaje pers1 = Guardado.cargarPartida();
+
+		if (pers1 != null) {
+			System.out.println(Colores.formatearJugador(
+				"Partida guardada detectada: " + pers1.getNombre() + " " + pers1.getApellido(),
+				pers1
+			));
+		}
 
 		do {
 			System.out.println(" ");
@@ -17,6 +24,7 @@ public class Main {
 			System.out.println("1. Creador de personaje");
 			System.out.println("2. Empezar partida");
 			System.out.println("3. Ver personaje");
+			System.out.println("4. Continuar partida guardada");
 			System.out.println("0. Salir");
 			System.out.println(" -----------------------------");
 			System.out.println("  ");
@@ -30,6 +38,7 @@ public class Main {
 					System.out.println("Ya existe un personaje, no puedes crear otro.");
 				} else {
 					pers1 = CreadorDePersonaje.main(args);
+					Guardado.guardarPartida(pers1);
 				}
 				break;
 
@@ -37,11 +46,10 @@ public class Main {
 				
 				if (pers1 != null) {
 					Jugar.Juparpartida(pers1);
+					Guardado.guardarPartida(pers1);
 					} else {
 						System.out.println("No tienes ningun personaje creado");
 					}
-				// Sistema de guardado? (Hablan con Ander xD)
-
 				break;
 
 			case 3:
@@ -53,9 +61,24 @@ public class Main {
 				}
 				break;
 
+			case 4:
+
+				if (pers1 == null) {
+					pers1 = Guardado.cargarPartida();
+				}
+				if (pers1 != null) {
+					Jugar.Juparpartida(pers1);
+					Guardado.guardarPartida(pers1);
+				} else {
+					System.out.println("No hay ninguna partida guardada.");
+				}
+				break;
+
 			default:
 				System.out.println("Selecciona una opcion valida");
+				break;
 			case 0:
+				Guardado.guardarPartida(pers1);
 				System.out.println("Gracias por jugar");
 				break;
 			}
