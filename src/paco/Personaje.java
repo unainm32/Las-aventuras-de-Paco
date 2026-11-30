@@ -59,7 +59,11 @@ public class Personaje {
 			
 			armor = 10 + est.getBonodestreza();
 			
-		} else if (tipoarmadura == TipoArmadura.ARMLIGERA) {
+		} else if (tipoarmadura == TipoArmadura.ESCUDO)  { 
+			
+			armor = 10 + est.getBonodestreza();
+		}
+		 else if (tipoarmadura == TipoArmadura.ARMLIGERA) {
 			
 			armor = tipoarmadura.getArmor() + est.getBonodestreza();
 			
