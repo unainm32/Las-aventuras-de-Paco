@@ -38,7 +38,7 @@ public class Personaje implements Serializable {
 		this.vida = this.vida_total;
 		this.armor = calculadordearmor();
 		this.peso_max = calculadordepesmax();
-		this.inventario = new Inventario();
+		this.inventario = new Inventario(this);
 	}
 
 	public int calculadordevida() {
@@ -59,7 +59,7 @@ public class Personaje implements Serializable {
 		} else if (tipoarmadura == TipoArmadura.ESCUDO) {
 
 			armor = 10 + est.getBonodestreza();
-			
+
 		} else if (tipoarmadura == TipoArmadura.ARMLIGERA) {
 
 			armor = tipoarmadura.getArmor() + est.getBonodestreza();
@@ -131,6 +131,54 @@ public class Personaje implements Serializable {
 
 	public void setEst(Estadisticas est) {
 		this.est = est;
+	}
+
+	public TipoArmadura getTipoarmadura() {
+		return tipoarmadura;
+	}
+
+	public void setTipoarmadura(TipoArmadura tipoarmadura) {
+		this.tipoarmadura = tipoarmadura;
+	}
+
+	public Integer getArmor() {
+		return armor;
+	}
+
+	public void setArmor(Integer armor) {
+		this.armor = armor;
+	}
+
+	public Integer getPeso_max() {
+		return peso_max;
+	}
+
+	public void setPeso_max(Integer peso_max) {
+		this.peso_max = peso_max;
+	}
+
+	public Item getArma_equipada() {
+		return arma_equipada;
+	}
+
+	public void setArma_equipada(Item arma_equipada) {
+		this.arma_equipada = arma_equipada;
+	}
+
+	public Item getArmadura_equipada() {
+		return armadura_equipada;
+	}
+
+	public void setArmadura_equipada(Item armadura_equipada) {
+		this.armadura_equipada = armadura_equipada;
+	}
+
+	public Item getEscudo_equipado() {
+		return escudo_equipado;
+	}
+
+	public void setEscudo_equipado(Item escudo_equipado) {
+		this.escudo_equipado = escudo_equipado;
 	}
 
 	public void info() {

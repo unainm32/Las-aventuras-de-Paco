@@ -7,10 +7,22 @@ import java.io.Serializable;
 public class Inventario implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+	private Personaje pers1;
+	private double pesoMax;
 
+	public Inventario(Personaje pers1) {
+		this.pers1 = pers1;
+		this.pesoMax = pers1.getPeso_max();
+	}
+	
+	public void infoinve() {
+		for (Item item : items) {
+			System.out.println("- "+item.getNombre());
+		}
+	}
     private ArrayList<Item> items = new ArrayList<>();
+    
     private int capacidadMax = 10;
-    private double pesoMax = 15.0;
 
     public boolean agregarItem(Item item) {
         if (item == null) {

@@ -13,9 +13,7 @@ public class Main {
 
 		if (pers1 != null) {
 			System.out.println(Colores.formatearJugador(
-				"Partida guardada detectada: " + pers1.getNombre() + " " + pers1.getApellido(),
-				pers1
-			));
+					"Partida guardada detectada: " + pers1.getNombre() + " " + pers1.getApellido(), pers1));
 		}
 
 		do {
@@ -44,13 +42,13 @@ public class Main {
 				break;
 
 			case 2:
-				
+
 				if (pers1 != null) {
 					Jugar.Juparpartida(pers1);
 					Guardado.guardarPartida(pers1);
-					} else {
-						System.out.println("No tienes ningun personaje creado");
-					}
+				} else {
+					System.out.println("No tienes ningun personaje creado");
+				}
 				break;
 
 			case 3:
@@ -74,14 +72,15 @@ public class Main {
 					System.out.println("No hay ninguna partida guardada.");
 				}
 				break;
-				
+
 			case 5:
 
 				if (pers1 == null) {
 					System.out.println("No tienes ningun personaje creado para eliminar.");
 				} else {
 					teclado.nextLine();
-					System.out.println(Colores.error("¿Seguro que quieres eliminar a " + pers1.getNombre() + " y borrar la partida guardada? (Si/No)"));
+					System.out.println(Colores.error("¿Seguro que quieres eliminar a " + pers1.getNombre()
+							+ " y borrar la partida guardada? (Si/No)"));
 					String conf = teclado.nextLine();
 					if (conf.equalsIgnoreCase("si")) {
 						pers1 = null;
@@ -92,7 +91,7 @@ public class Main {
 					}
 				}
 				break;
-
+			
 			default:
 				System.out.println("Selecciona una opcion valida");
 				break;

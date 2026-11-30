@@ -44,6 +44,8 @@ public class Jugar {
 	    System.out.println("");
 	    System.out.println(Colores.formatearFrase("Paco: Hola viajero, te veo algo perdido en estas montañas, que te trae por aqui?"));
 	    System.out.println(Colores.formatearJugador(pers1.getNombre() + ": Me manda el reino a investigar el suceso con del grupo de exploracion", pers1));
+	    
+	    pers1.getInventario().infoinve();
 	}
 
 	private static void asignarEquipoInicial(Personaje pers1) {
