@@ -143,14 +143,14 @@ public class Personaje implements Serializable {
 		System.out.println("            ={     " + vida + "/" + vida_total + "     }=");
 		System.out.println("={            <●●●●●●●●●●>            }=");
 //		System.out.println("={    		 <●●●●●●○○○○>     }=");
-		System.out.println("Armadura: " + armor);
+		System.out.println(Colores.formatearFrase("Armadura: " + armor));
 
 		System.out.println(" ");
 		System.out.println("Nombre: " + nombre);
 		System.out.println("Apellido: " + apellido);
-		System.out.println("Nivel: " + nivel);
-		System.out.println("Clase: " + clase);
-		System.out.println("Tipo de armadura: " + tipoarmadura);
+		System.out.println(Colores.formatearFrase("Nivel: " + nivel));
+		System.out.println(Colores.formatearFrase("Clase: " + clase));
+		System.out.println(Colores.formatearFrase("Tipo de armadura: " + tipoarmadura));
 		System.out.println(" ");
 
 		System.out.println("");
@@ -160,12 +160,12 @@ public class Personaje implements Serializable {
 		System.out.println("════════════════════════════════════════");
 		System.out.println(" ");
 
-		System.out.println("Fuerza: " + est.getFuerza() + " ||bonus: " + est.getBonofuerza());
-		System.out.println("Destreza: " + est.getDestreza() + " ||bonus: " + est.getBonodestreza());
-		System.out.println("Constitucion: " + est.getConstitucion() + " ||bonus: " + est.getBonoconstitucion());
-		System.out.println("Sabiduria: " + est.getSabiduria() + " ||bonus: " + est.getBonosabiduria());
-		System.out.println("Inteligencia: " + est.getInteligencia() + " ||bonus: " + est.getBonointeligencia());
-		System.out.println("Carisma: " + est.getCarisma() + " ||bonus: " + est.getBonocarisma());
+		System.out.println(Colores.formatearFrase("Fuerza: " + est.getFuerza() + " ||bonus: " + est.getBonofuerza()));
+		System.out.println(Colores.formatearFrase("Destreza: " + est.getDestreza() + " ||bonus: " + est.getBonodestreza()));
+		System.out.println(Colores.formatearFrase("Constitucion: " + est.getConstitucion() + " ||bonus: " + est.getBonoconstitucion()));
+		System.out.println(Colores.formatearFrase("Sabiduria: " + est.getSabiduria() + " ||bonus: " + est.getBonosabiduria()));
+		System.out.println(Colores.formatearFrase("Inteligencia: " + est.getInteligencia() + " ||bonus: " + est.getBonointeligencia()));
+		System.out.println(Colores.formatearFrase("Carisma: " + est.getCarisma() + " ||bonus: " + est.getBonocarisma()));
 		System.out.println("════════════════════════════════════════");
 	}
 
@@ -181,5 +181,43 @@ public class Personaje implements Serializable {
 
 	public void setInventario(Inventario inventario) {
 		this.inventario = inventario;
+	}
+	
+	public TipoArmadura getTipoarmadura() {
+	    return tipoarmadura;
+	}
+
+	public void setTipoarmadura(TipoArmadura tipoarmadura) {
+	    this.tipoarmadura = tipoarmadura;
+	}
+
+	public Item getArmadura_equipada() {
+	    return armadura_equipada;
+	}
+
+	public void setArmadura_equipada(Item armadura_equipada) {
+	    this.armadura_equipada = armadura_equipada;
+	}
+
+	public Item getEscudo_equipado() {
+	    return escudo_equipado;
+	}
+
+	public void setEscudo_equipado(Item escudo_equipado) {
+	    this.escudo_equipado = escudo_equipado;
+	}
+
+	public void guardarYEquiparArmadura(Item itemArmadura, boolean esEscudo) {
+	    if (itemArmadura == null) {
+	        return;
+	    }
+	    if (this.inventario != null) {
+	        this.inventario.agregarItem(itemArmadura);
+	    }
+	    if (esEscudo) {
+	        this.escudo_equipado = itemArmadura;
+	    } else {
+	        this.armadura_equipada = itemArmadura;
+	    }
 	}
 }

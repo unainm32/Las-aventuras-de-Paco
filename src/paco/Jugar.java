@@ -9,12 +9,9 @@ public class Jugar {
 		Scanner teclado = new Scanner(System.in);
 		String afirmar;
 		
-		System.out.println("Bienvenido a las aventuras de paco "+" , solo queriamos decirte que no te vamos a dar ayudas,");
-
-		System.out.println("Bienvenido a las aventuras de paco " +pers1.getNombre()+" "+pers1.getApellido()+ " , solo queriamos decirte que no te vamos a dar ayudas,");
-
-		System.out.println("mas que nada porque no son necesarios, Sistema de combate, almacenamiento, armas... si eso tendras todo en onpciones, por");
-		System.out.println("si tienes alguna duda o algo. Gracias por leer todo y te deseamos suerte con tu aventura ");
+		System.out.println(Colores.NARANJA+"Bienvenido a las aventuras de paco "+pers1.getNombre()+" "+pers1.getApellido()+" , solo queriamos decirte que no te vamos a dar ayudas,"+Colores.RESET);
+		System.out.println(Colores.NARANJA+"mas que nada porque no son necesarios, Sistema de combate, almacenamiento, armas... si eso tendras todo en onpciones, por"+Colores.RESET);
+		System.out.println(Colores.NARANJA+"si tienes alguna duda o algo. Gracias por leer todo y te deseamos suerte con tu aventura "+Colores.RESET);
 		
 		System.out.println("Antes de jugar este es tu personaje: ");
 		pers1.info();
@@ -50,82 +47,120 @@ public class Jugar {
 	    if (pers1 == null || pers1.getClase() == null || pers1.getInventario() == null) {
 	        return;
 	    }
+	    
+	    asignarArmaduraElegida(pers1);
 
 	    switch (pers1.getClase()) {
-	        case CLÉRIGO:
-	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
-	            equiparInicial(pers1, Item.crearPocion("Pocion de curacion (5p)"));
-	            break;
+        case CLÉRIGO:
+            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+            equiparInicial(pers1, Item.crearPocion("Pocion de curacion (5p)"));
+            break;
 
-	        case PALADIN:
-	            equiparInicial(pers1, Item.crearArma("Espada comun"));
-	            equiparInicial(pers1, Item.crearArmadura("Escudo de madera"));
-	            break;
+        case PALADIN:
+            equiparInicial(pers1, Item.crearArma("Espada comun"));
+            break;
 
-	        case MAGO:
-	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
-	            equiparInicial(pers1, Item.crearArmadura("Tunica de tela"));
-	            break;
+        case MAGO:
+            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+            break;
 
-	        case BÁRBARO:
-	            equiparInicial(pers1, Item.crearArma("Garrote de madera"));
-	            equiparInicial(pers1, Item.crearPocion("Vendas limpias"));
-	            break;
+        case BÁRBARO:
+            equiparInicial(pers1, Item.crearArma("Garrote de madera"));
+            equiparInicial(pers1, Item.crearPocion("Vendas limpias"));
+            break;
 
-	        case GUERRERO:
-	            equiparInicial(pers1, Item.crearArma("Espada comun"));
-	            equiparInicial(pers1, Item.crearArmadura("Armadura de cuero"));
-	            break;
+        case GUERRERO:
+            equiparInicial(pers1, Item.crearArma("Espada comun"));
+            break;
 
-	        case MONJE:
-	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
-	            equiparInicial(pers1, Item.crearPocion("Vendas limpias"));
-	            break;
+        case MONJE:
+            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+            equiparInicial(pers1, Item.crearPocion("Vendas limpias"));
+            break;
 
-	        case PICARO:
-	            equiparInicial(pers1, Item.crearArma("Daga comun"));
-	            equiparInicial(pers1, Item.crearArmadura("Armadura de cuero"));
-	            break;
+        case PICARO:
+            equiparInicial(pers1, Item.crearArma("Daga comun"));
+            break;
 
-	        case BARDO:
-	            equiparInicial(pers1, Item.crearArma("Daga comun"));
-	            equiparInicial(pers1, Item.crearPocion("Pocion de curacion (5p)"));
-	            break;
+        case BARDO:
+            equiparInicial(pers1, Item.crearArma("Daga comun"));
+            equiparInicial(pers1, Item.crearPocion("Pocion de curacion (5p)"));
+            break;
 
-	        case BRUJO:
-	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
-	            equiparInicial(pers1, Item.crearPocion("Frasco de acido debil"));
-	            break;
+        case BRUJO:
+            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+            equiparInicial(pers1, Item.crearPocion("Frasco de acido debil"));
+            break;
 
-	        case DRUIDA:
-	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
-	            equiparInicial(pers1, Item.crearPocion("Pocion de curacion (5p)"));
-	            break;
+        case DRUIDA:
+            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+            equiparInicial(pers1, Item.crearPocion("Pocion de curacion (5p)"));
+            break;
 
-	        case HECHICERO:
-	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
-	            equiparInicial(pers1, Item.crearPocion("Frasco de acido debil"));
-	            break;
+        case HECHICERO:
+            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+            equiparInicial(pers1, Item.crearPocion("Frasco de acido debil"));
+            break;
 
-	        case ARTIFICE:
-	            equiparInicial(pers1, Item.crearPocion("Frasco de acido debil"));
-	            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
-	            break;
+        case ARTIFICE:
+            equiparInicial(pers1, Item.crearPocion("Frasco de acido debil"));
+            equiparInicial(pers1, Item.crearArma("Baston de aprendiz"));
+            break;
 
-	        case EXPLORADOR:
-	            equiparInicial(pers1, Item.crearArma("Arco comun"));
-	            equiparInicial(pers1, Item.crearPocion("Vendas limpias"));
-	            break;
-	    }
+        case EXPLORADOR:
+            equiparInicial(pers1, Item.crearArma("Arco comun"));
+            equiparInicial(pers1, Item.crearPocion("Vendas limpias"));
+            break;
+    }
+}
+
+	private static void asignarArmaduraElegida(Personaje pers1) {
+		if (pers1.getTipoarmadura() == null) {
+			return;
+		}
+
+		Item itemArmadura = null;
+		boolean esEscudo = false;
+
+		switch (pers1.getTipoarmadura()) {
+			case SINARM:
+				System.out.println(Colores.LAVANDA+"No tienes armadura (Por lo que sea te la has dejado en casa)"+Colores.RESET);
+				return;
+
+			case ESCUDO:
+				itemArmadura = Item.crearArmadura("Escudo de madera");
+				esEscudo = true;
+				break;
+
+			case ARMLIGERA:
+				itemArmadura = Item.crearArmadura("Armadura de cuero");
+				break;
+
+			case ARMMEDIANA:
+				itemArmadura = Item.crearArmadura("Cota de malla");
+				break;
+
+			case ARMPESADA:
+				itemArmadura = Item.crearArmadura("Armadura de placas");
+				break;
+		}
+
+		if (itemArmadura != null) {
+			pers1.guardarYEquiparArmadura(itemArmadura, esEscudo);
+			System.out.println(Colores.formatearJugador(
+				Colores.LAVANDA+"Se ha equipado y guardado en tu inventario: " + itemArmadura.getNombreColoreado(),
+				pers1
+			));
+		}
 	}
 
 	private static void equiparInicial(Personaje pers1, Item item) {
-	    if (item != null && pers1.getInventario().agregarItem(item)) {
-	        System.out.println(Colores.formatearJugador(
-	            "Recibes para tu aventura: " + item.getNombre(),
-	            pers1
-	        ));
-	    }
+		if (item != null && pers1.getInventario().agregarItem(item)) {
+			System.out.println(Colores.formatearJugador(
+				Colores.LAVANDA+"Recibes para tu aventura: " + item.getNombreColoreado(),
+				pers1
+			));
+		}
 	}
 
 }

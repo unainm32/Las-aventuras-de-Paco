@@ -39,7 +39,7 @@ public class Colores {
     public static final String TURQUESA = "\u001B[38;2;64;224;208m";
     public static final String AZUL_CIELO = "\u001B[38;2;135;206;250m";
     public static final String INDIGO = "\u001B[38;2;111;66;193m";
-    public static final String LAVANDA = "\u001B[38;2;181;126;220m";
+    public static final String LAVANDA = "\u001B[38;2;181;126;220m"; // avisos (se ha añadido, se ha guardado...)
     public static final String DORADO = "\u001B[38;2;255;215;0m";
     public static final String SALMON = "\u001B[38;2;250;128;114m";
 
@@ -127,5 +127,33 @@ public class Colores {
         }
 
         return resultado;
+    }
+    
+    public static String porRareza(String texto, Rareza rareza) {
+        if (texto == null) {
+            return "";
+        }
+        if (rareza == null) {
+            return texto;
+        }
+        switch (rareza) {
+            case COMUN:
+                return pintar(texto, GRIS);
+            case RARO:
+                return pintar(texto, AZUL_CIELO);
+            case EPICO:
+                return pintar(texto, FUCSIA);
+            case LEGENDARIO:
+                return pintar(texto, DORADO, NEGRITA);
+            default:
+                return texto;
+        }
+    }
+
+    public static String item(Item item) {
+        if (item == null) {
+            return "";
+        }
+        return porRareza(item.getNombre(), item.getRareza());
     }
 }
