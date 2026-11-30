@@ -186,6 +186,8 @@ public class CreadorDePersonaje {
 
 
 		Personaje pers = new Personaje(nombre, apellido, 1, clase, armor, est, 0, 0, destreza);
+		
+		Inventario inven = new Inventario(pers);
 
 		
 		System.out.println(pers.toString());
