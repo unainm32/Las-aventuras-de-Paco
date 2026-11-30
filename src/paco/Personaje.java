@@ -52,6 +52,13 @@ public class Personaje implements Serializable {
 		if (tipoarmadura == TipoArmadura.SINARM) {
 			armor = 10 + est.getBonodestreza();
 		} else if (tipoarmadura == TipoArmadura.ARMLIGERA) {
+			
+		} else if (tipoarmadura == TipoArmadura.ESCUDO)  { 
+			
+			armor = 10 + est.getBonodestreza();
+		}
+		 else if (tipoarmadura == TipoArmadura.ARMLIGERA) {
+			
 			armor = tipoarmadura.getArmor() + est.getBonodestreza();
 		} else if (tipoarmadura == TipoArmadura.ARMMEDIANA) {
 			if (est.getBonodestreza() > 2) {
