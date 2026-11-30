@@ -50,6 +50,15 @@ public class Item {
 		this.bonodestreza = bonodestreza;
 	}
 	
+	public static Item obtenerItem(String nombreBuscado) {
+	    if ("Baston de aprendiz".equalsIgnoreCase(nombreBuscado)) {
+	        return new Item("Baston de aprendiz", TipoItem.ARMA, 0, 2, 0, null, 0, 0.4, 0, 0);
+	    }
+	    if ("Frasco de acido debil".equalsIgnoreCase(nombreBuscado)) {
+	        return new Item("Frasco de acido debil", TipoItem.POCION, 0, 4, 0, null, 0, 0.2, 0, 0);
+	    }
+	    return null;
+	}
 
 
 

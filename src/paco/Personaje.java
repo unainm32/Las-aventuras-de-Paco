@@ -12,6 +12,7 @@ public class Personaje {
 	private Integer vida_total;
 	
 	private Integer peso_max;
+	private Inventario inventario;
 	
 	private Estadisticas est;
 	
@@ -25,12 +26,12 @@ public class Personaje {
 		this.clase = clase;
 		this.tipoarmadura = tipoarmadura;
 		this.est = est;
-	
 
 		this.vida_total = calculadordevida();
 		this.vida = this.vida_total;
 		this.armor = calculadordearmor();
 		this.peso_max = calculadordepesmax();
+		this.inventario = new Inventario();
 	}
 
 	
@@ -190,6 +191,16 @@ public class Personaje {
 	public String toString() {
 		return "Personaje [nombre=" + nombre + ", apellido=" + apellido + ", nivel=" + nivel + ", clase=" + clase
 				+ ", vida=" + vida + ", vida_total=" + vida_total + ", est=" + est + "]";
+	}
+
+
+	public Inventario getInventario() {
+		return inventario;
+	}
+
+
+	public void setInventario(Inventario inventario) {
+		this.inventario = inventario;
 	}
 	
 }

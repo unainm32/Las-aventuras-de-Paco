@@ -4,29 +4,37 @@ import java.util.ArrayList;
 
 public class Inventario {
 
-	public static void main(String[] args) {
-		// TODO Auto-generated method stub
+    private ArrayList<Item> items = new ArrayList<>();
+    private int capacidadMax = 10;
+    private double pesoMax = 15.0;
 
-			/* creo que podemos limitar el imventario y que se mejore con mochilas. Para limitar podemos crear un INT
-			   de capacidad de espacio, no solo la limitacion del peso, que eso ya es curro, implementar tambien por espacio del imventario
-			   es facil(creo)*/
+    public boolean agregarItem(Item item) {
+        if (item == null) {
+            return false;
+        }
+        if (items.size() >= capacidadMax) {
+            System.out.println(Colores.error("Tienes el inventario lleno, no puedes coger nada más."));
+            return false;
+        }
+        if (item.getPeso() != null && getPesoActual() + item.getPeso() > pesoMax) {
+            System.out.println(Colores.error("Llevas más peso de lo que tu cuerpo puede."));
+            return false;
+        }
+        items.add(item);
+        return true;
+    }
 
-		int capacidadMax = 0, inventarioActual = 0;
-		double pesoMax = 0.0, pesoActual = 0.0;
-		boolean mochilaNorm = false;
-		
-		
-		if (mochilaNorm == true) {
-			capacidadMax = 15;
-		}
-		if (inventarioActual == capacidadMax) {
-			System.out.println("Tienes el inventario lleno, no puedes coger nada más");
-		}
-		if (pesoActual == pesoMax) {
-			System.out.println("Llevas mas peso de lo que tu cuerpo puede, se ha reducido las stats de agilidad");
-			System.out.println("y  te cuesta mas escapar de los enemigos y tambien defenderte y esquivar sus ataques");
-		}
-		ArrayList<Item> inventario = new ArrayList<>();
-	}
+    public double getPesoActual() {
+        double total = 0.0;
+        for (Item i : items) {
+            if (i.getPeso() != null) {
+                total += i.getPeso();
+            }
+        }
+        return total;
+    }
 
+    public ArrayList<Item> getItems() {
+        return items;
+    }
 }

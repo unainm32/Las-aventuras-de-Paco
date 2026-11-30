@@ -20,23 +20,38 @@ public class Jugar {
 		
 		System.out.println("Ponga -> `Si` o `No`");
 		afirmar = teclado.nextLine();
-		switch(afirmar) {
-		case "Si":{
-			EmpezarJugar(pers1);
-		}
-		case "No":{
-		}
+		switch (afirmar.toLowerCase()) {
+	    case "si":
+	        EmpezarJugar(pers1);
+	        break;
+	    case "no":
+	        System.out.println("Has decidido no empezar la partida.");
+	        break;
+	    default:
+	        System.out.println(Colores.error("Opción no válida."));
+	        break;
 		}
 	}
+	
 	public static void EmpezarJugar(Personaje pers1) {
-		System.out.println("");
-		System.out.println(Colores.NARANJA+"Eres un fiel guerrero del reino de *** y te han enviado a explorar las montañas de Norte tras ser");
-		System.out.println("informado de una catastrofe del grupo de exploracion. Te adentras a las montañas y la niebla te deja aturdido");
-		System.out.println("y pierdes la orientacion. Tras un rato buscas el mapa en la mochila, pero te lo has dejado en casa. Tras un");
-		System.out.println("rato caminando te encuentras a uno de los supervivientes del grupo de exploracion."+Colores.RESET);
-		System.out.println("");
-		System.out.println(Colores.formatearFrase("Paco: Hola viajero, te veo algo perdido en estas montañas, que te trae por aqui?"));
-		System.out.println(Colores.formatearJugador(pers1.getNombre()+": Me manda el reino a investigar el suceso con del grupo de exploracion", pers1));
+	    if (pers1.getClase() == TipoClase.ARTIFICE) {
+	        Item itemArtifice = Item.obtenerItem("Frasco de acido debil");
+	        if (itemArtifice != null && pers1.getInventario().agregarItem(itemArtifice)) {
+	            System.out.println(Colores.formatearJugador(
+	                "Por ser Artífice, llevas contigo: " + itemArtifice.getNombre(),
+	                pers1
+	            ));
+	        }
+	    }
+
+	    System.out.println("");
+	    System.out.println(Colores.NARANJA + "Eres un fiel guerrero del reino de *** y te han enviado a explorar las montañas de Norte tras ser");
+	    System.out.println("informado de una catastrofe del grupo de exploracion. Te adentras a las montañas y la niebla te deja aturdido");
+	    System.out.println("y pierdes la orientacion. Tras un rato buscas el mapa en la mochila, pero te lo has dejado en casa. Tras un");
+	    System.out.println("rato caminando te encuentras a uno de los supervivientes del grupo de exploracion." + Colores.RESET);
+	    System.out.println("");
+	    System.out.println(Colores.formatearFrase("Paco: Hola viajero, te veo algo perdido en estas montañas, que te trae por aqui?"));
+	    System.out.println(Colores.formatearJugador(pers1.getNombre() + ": Me manda el reino a investigar el suceso con del grupo de exploracion", pers1));
 	}
 
 }
