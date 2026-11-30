@@ -30,12 +30,12 @@ public class Colores {
     public static final String CIAN_BRILLANTE = "\u001B[96m";     // Sabiduria
 
     // --- PALETA MODERNA (RGB Personalizados) ---
-    public static final String NARANJA = "\u001B[38;2;255;140;0m";
-    public static final String CORAL = "\u001B[38;2;255;107;107m";
+    public static final String NARANJA = "\u001B[38;2;255;140;0m"; // Narracion
+    public static final String CORAL = "\u001B[38;2;255;107;107m"; // Jugador
     public static final String ROSA_PASTEL = "\u001B[38;2;255;182;193m";
     public static final String FUCSIA = "\u001B[38;2;255;0;128m";
-    public static final String LIMA = "\u001B[38;2;166;226;46m";
-    public static final String MENTA = "\u001B[38;2;102;255;178m";
+    public static final String LIMA = "\u001B[38;2;166;226;46m"; 
+    public static final String MENTA = "\u001B[38;2;102;255;178m"; //Paco
     public static final String TURQUESA = "\u001B[38;2;64;224;208m";
     public static final String AZUL_CIELO = "\u001B[38;2;135;206;250m";
     public static final String INDIGO = "\u001B[38;2;111;66;193m";
@@ -113,7 +113,19 @@ public class Colores {
         frase = frase.replaceAll("(?i)\\bArmaduras\\b", pintar("$0", CIAN));
         frase = frase.replaceAll("(?i)\\bClase\\b", pintar("$0", MORADO));
         frase = frase.replaceAll("(?i)\\bClases\\b", pintar("$0", MORADO));
+        frase = frase.replaceAll("(?i)\\bPaco\\b", pintar("$0", MENTA, NEGRITA));
 
         return frase;
+    }
+    
+    public static String formatearJugador(String frase, Personaje pers1) {
+        String resultado = formatearFrase(frase);
+
+        if (pers1 != null && pers1.getNombre() != null && !pers1.getNombre().isBlank()) {
+            String nombreEscapado = java.util.regex.Pattern.quote(pers1.getNombre().trim());
+            resultado = resultado.replaceAll("(?i)\\b" + nombreEscapado + "\\b", pintar("$0", CORAL, NEGRITA));
+        }
+
+        return resultado;
     }
 }
