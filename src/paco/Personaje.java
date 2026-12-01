@@ -71,6 +71,24 @@ public class Personaje implements Serializable {
 			armor = tipoarmadura.getArmor();
 		}
 
+		if (armadura_equipada != null) {
+			if (armadura_equipada.getTipoarm() == TipoArmadura.ARMLIGERA) {
+				armor = armadura_equipada.getDefensa() + est.getBonodestreza();
+			} else if (armadura_equipada.getTipoarm() == TipoArmadura.ARMMEDIANA) {
+				if (est.getBonodestreza() > 2) {
+					bondestreza = 2;
+					armor = armadura_equipada.getDefensa() + bondestreza;
+				} else {
+					armor = armadura_equipada.getDefensa() + est.getBonodestreza();
+				}
+			} else if (armadura_equipada.getTipoarm() == TipoArmadura.ARMPESADA) {
+				armor = armadura_equipada.getDefensa();
+			}
+
+			if (escudo_equipado.getTipoarm() == TipoArmadura.ESCUDO) {
+				armor = armor + escudo_equipado.getDefensa();
+			}
+		}
 		return armor;
 	}
 
@@ -125,7 +143,9 @@ public class Personaje implements Serializable {
 	}
 
 	public void setTipoarmadura(TipoArmadura tipoarmadura) {
+
 		this.tipoarmadura = tipoarmadura;
+
 	}
 
 	public Integer getArmor() {
@@ -228,11 +248,16 @@ public class Personaje implements Serializable {
 		System.out.println(" ");
 
 		System.out.println(Colores.formatearFrase("Fuerza: " + est.getFuerza() + " ||bonus: " + est.getBonofuerza()));
-		System.out.println(Colores.formatearFrase("Destreza: " + est.getDestreza() + " ||bonus: " + est.getBonodestreza()));
-		System.out.println(Colores.formatearFrase("Constitucion: " + est.getConstitucion() + " ||bonus: " + est.getBonoconstitucion()));
-		System.out.println(Colores.formatearFrase("Sabiduria: " + est.getSabiduria() + " ||bonus: " + est.getBonosabiduria()));
-		System.out.println(Colores.formatearFrase("Inteligencia: " + est.getInteligencia() + " ||bonus: " + est.getBonointeligencia()));
-		System.out.println(Colores.formatearFrase("Carisma: " + est.getCarisma() + " ||bonus: " + est.getBonocarisma()));
+		System.out.println(
+				Colores.formatearFrase("Destreza: " + est.getDestreza() + " ||bonus: " + est.getBonodestreza()));
+		System.out.println(Colores
+				.formatearFrase("Constitucion: " + est.getConstitucion() + " ||bonus: " + est.getBonoconstitucion()));
+		System.out.println(
+				Colores.formatearFrase("Sabiduria: " + est.getSabiduria() + " ||bonus: " + est.getBonosabiduria()));
+		System.out.println(Colores
+				.formatearFrase("Inteligencia: " + est.getInteligencia() + " ||bonus: " + est.getBonointeligencia()));
+		System.out
+				.println(Colores.formatearFrase("Carisma: " + est.getCarisma() + " ||bonus: " + est.getBonocarisma()));
 		System.out.println("════════════════════════════════════════");
 	}
 

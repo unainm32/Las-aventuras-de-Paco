@@ -17,6 +17,8 @@ public class Inventario implements Serializable {
 	
 	public void infoinve() {
 		
+		System.out.println("--- Inventario ---");
+		
 		for (Item item : items) {
 			System.out.println("- "+item.getNombre());
 		}
