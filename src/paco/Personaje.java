@@ -57,11 +57,8 @@ public class Personaje implements Serializable {
 		if (tipoarmadura == TipoArmadura.SINARM) {
 			armor = 10 + est.getBonodestreza();
 		} else if (tipoarmadura == TipoArmadura.ESCUDO) {
-
 			armor = 10 + est.getBonodestreza();
-
 		} else if (tipoarmadura == TipoArmadura.ARMLIGERA) {
-
 			armor = tipoarmadura.getArmor() + est.getBonodestreza();
 		} else if (tipoarmadura == TipoArmadura.ARMMEDIANA) {
 			if (est.getBonodestreza() > 2) {
@@ -75,6 +72,20 @@ public class Personaje implements Serializable {
 		}
 
 		return armor;
+	}
+
+	public void guardarYEquiparArmadura(Item itemArmadura, boolean esEscudo) {
+		if (itemArmadura == null) {
+			return;
+		}
+		if (this.inventario != null) {
+			this.inventario.agregarItem(itemArmadura);
+		}
+		if (esEscudo) {
+			this.escudo_equipado = itemArmadura;
+		} else {
+			this.armadura_equipada = itemArmadura;
+		}
 	}
 
 	public String getNombre() {
@@ -109,30 +120,6 @@ public class Personaje implements Serializable {
 		this.clase = clase;
 	}
 
-	public Integer getVida() {
-		return vida;
-	}
-
-	public void setVida(Integer vida) {
-		this.vida = vida;
-	}
-
-	public Integer getVida_total() {
-		return vida_total;
-	}
-
-	public void setVida_total(Integer vida_total) {
-		this.vida_total = vida_total;
-	}
-
-	public Estadisticas getEst() {
-		return est;
-	}
-
-	public void setEst(Estadisticas est) {
-		this.est = est;
-	}
-
 	public TipoArmadura getTipoarmadura() {
 		return tipoarmadura;
 	}
@@ -147,6 +134,22 @@ public class Personaje implements Serializable {
 
 	public void setArmor(Integer armor) {
 		this.armor = armor;
+	}
+
+	public Integer getVida() {
+		return vida;
+	}
+
+	public void setVida(Integer vida) {
+		this.vida = vida;
+	}
+
+	public Integer getVida_total() {
+		return vida_total;
+	}
+
+	public void setVida_total(Integer vida_total) {
+		this.vida_total = vida_total;
 	}
 
 	public Integer getPeso_max() {
@@ -179,6 +182,22 @@ public class Personaje implements Serializable {
 
 	public void setEscudo_equipado(Item escudo_equipado) {
 		this.escudo_equipado = escudo_equipado;
+	}
+
+	public Estadisticas getEst() {
+		return est;
+	}
+
+	public void setEst(Estadisticas est) {
+		this.est = est;
+	}
+
+	public Inventario getInventario() {
+		return inventario;
+	}
+
+	public void setInventario(Inventario inventario) {
+		this.inventario = inventario;
 	}
 
 	public void info() {
@@ -221,51 +240,5 @@ public class Personaje implements Serializable {
 	public String toString() {
 		return "Personaje [nombre=" + nombre + ", apellido=" + apellido + ", nivel=" + nivel + ", clase=" + clase
 				+ ", vida=" + vida + ", vida_total=" + vida_total + ", est=" + est + "]";
-	}
-
-	public Inventario getInventario() {
-		return inventario;
-	}
-
-	public void setInventario(Inventario inventario) {
-		this.inventario = inventario;
-	}
-	
-	public TipoArmadura getTipoarmadura() {
-	    return tipoarmadura;
-	}
-
-	public void setTipoarmadura(TipoArmadura tipoarmadura) {
-	    this.tipoarmadura = tipoarmadura;
-	}
-
-	public Item getArmadura_equipada() {
-	    return armadura_equipada;
-	}
-
-	public void setArmadura_equipada(Item armadura_equipada) {
-	    this.armadura_equipada = armadura_equipada;
-	}
-
-	public Item getEscudo_equipado() {
-	    return escudo_equipado;
-	}
-
-	public void setEscudo_equipado(Item escudo_equipado) {
-	    this.escudo_equipado = escudo_equipado;
-	}
-
-	public void guardarYEquiparArmadura(Item itemArmadura, boolean esEscudo) {
-	    if (itemArmadura == null) {
-	        return;
-	    }
-	    if (this.inventario != null) {
-	        this.inventario.agregarItem(itemArmadura);
-	    }
-	    if (esEscudo) {
-	        this.escudo_equipado = itemArmadura;
-	    } else {
-	        this.armadura_equipada = itemArmadura;
-	    }
 	}
 }

@@ -54,4 +54,5 @@ public class Inventario implements Serializable {
     public ArrayList<Item> getItems() {
         return items;
     }
+  
 }
