@@ -152,7 +152,9 @@ public class Jugar {
 			System.out.println(Colores.formatearJugador(
 				Colores.LAVANDA+"Se ha equipado y guardado en tu inventario: " + itemArmadura.getNombreColoreado(),
 				pers1
+			
 			));
+			pers1.calculadordearmor();
 		}
 	}
 
