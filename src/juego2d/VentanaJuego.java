@@ -4,16 +4,19 @@ import javax.swing.JFrame;
 
 public class VentanaJuego extends JFrame {
 
-    public VentanaJuego(PanelJuego panel) {
-        super("Las aventuras de Paco - Prototipo 2D");
+	private static final long serialVersionUID = 1L;
+	private PanelJuego panelJuego;
 
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setResizable(false);
-        add(panel);
-        pack();
-        setLocationRelativeTo(null);
-        setVisible(true);
+	public VentanaJuego() {
+		setTitle("Las Aventuras de Paco - Edicion D&D 2D Expandida");
+		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setResizable(false);
 
-        panel.requestFocusInWindow();
-    }
+		panelJuego = new PanelJuego();
+		add(panelJuego);
+		pack();
+
+		setLocationRelativeTo(null);
+		panelJuego.iniciarJuego();
+	}
 }
