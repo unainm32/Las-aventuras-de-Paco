@@ -3,7 +3,6 @@ package juego2d;
 import java.awt.Color;
 import java.util.Random;
 
-import juego2d.ModelosJuego.RolCombateClase;
 import paco.Estadisticas;
 import paco.Item;
 import paco.Personaje;
@@ -16,16 +15,35 @@ public class ReglasDnD {
 
 	private static final Random RNG = new Random();
 
+	public enum ArquetipoClase {
+		MARCIAL,   // Guerrero, Barbaro, Paladin
+		AGIL,      // Picaro, Explorador, Monje
+		LANZADOR   // Mago, Hechicero, Brujo, Bardo, Druida, Clerigo, Artifice
+	}
+
+	public enum EstadoAlterado {
+		NINGUNO("Normal", Color.WHITE),
+		COBERTURA("Cobertura (+3 CA)", new Color(110, 205, 255)),
+		BENDECIDO("Bendecido (+2 Atq/Salv)", new Color(255, 225, 95)),
+		QUEMADURA("Quemadura (1d4/turno)", new Color(255, 120, 55)),
+		ATURDIDO("Aturdido (Pierde turno)", new Color(235, 215, 75)),
+		MIEDO("Miedo (-2 Ataque)", new Color(195, 115, 255));
+
+		public final String etiqueta;
+		public final Color color;
+
+		EstadoAlterado(String etiqueta, Color color) {
+			this.etiqueta = etiqueta;
+			this.color = color;
+		}
+	}
+
 	public static int tirarDado(int caras) {
 		return RNG.nextInt(Math.max(1, caras)) + 1;
 	}
 
 	public static int tirarD20() {
 		return tirarDado(20);
-	}
-
-	public static int tirarD20ConVentaja() {
-		return Math.max(tirarD20(), tirarD20());
 	}
 
 	public static int bonificadorCompetencia(int nivel) {
@@ -36,10 +54,37 @@ public class ReglasDnD {
 		return (mod >= 0 ? "+" : "") + mod;
 	}
 
+	public static ArquetipoClase obtenerArquetipo(TipoClase clase) {
+		if (clase == null) return ArquetipoClase.MARCIAL;
+		String c = clase.name();
+		if (c.equals("MAGO") || c.equals("HECHICERO") || c.equals("BRUJO")
+				|| c.equals("BARDO") || c.equals("DRUIDA") || c.equals("ARTIFICE")
+				|| c.startsWith("CL")) {
+			return ArquetipoClase.LANZADOR;
+		}
+		if (c.equals("PICARO") || c.equals("MONJE") || c.equals("EXPLORADOR")) {
+			return ArquetipoClase.AGIL;
+		}
+		return ArquetipoClase.MARCIAL;
+	}
+
+	public static boolean esLanzadorDeConjuros(TipoClase clase) {
+		return obtenerArquetipo(clase) == ArquetipoClase.LANZADOR;
+	}
+
+	public static String nombreHabilidadClase(TipoClase clase) {
+		ArquetipoClase arq = obtenerArquetipo(clase);
+		if (arq == ArquetipoClase.LANZADOR) {
+			return "Conjuro: Fuego de Sobremesa";
+		} else if (arq == ArquetipoClase.AGIL) {
+			return "Golpe Furtivo (Crit 19-20)";
+		}
+		return "Mandoble Castizo (+1d6 / Miedo)";
+	}
+
 	/**
 	 * Calcula la Clase de Armadura (CA) siguiendo las reglas de Personaje.java
-	 * pero evitando NullPointerException cuando armadura_equipada, escudo_equipado
-	 * o arma_equipada son null.
+	 * evitando NullPointerException si algun equipo es null.
 	 */
 	public static int calcularCASegura(Personaje p, int bonoTemporal) {
 		if (p == null || p.getEst() == null) {
@@ -91,8 +136,7 @@ public class ReglasDnD {
 	}
 
 	/**
-	 * Recalcula vida maxima, peso maximo y CA usando los metodos dinamicos
-	 * de Estadisticas (tras subir de nivel o leer libros).
+	 * Recalcula vida maxima, capacidad de carga y CA tras subir nivel o leer libros.
 	 */
 	public static void recalcularDerivados(Personaje p, int bonoDefensaTemporal) {
 		if (p == null || p.getEst() == null || p.getClase() == null) {
@@ -101,7 +145,7 @@ public class ReglasDnD {
 		int modCon = p.getEst().calcularmodconsti();
 		int nivel = Math.max(1, p.getNivel() != null ? p.getNivel() : 1);
 		int dadoVida = p.getClase().getDadoDeVida();
-		int nuevaVidaTotal = Math.max(6, (dadoVida + modCon) * nivel);
+		int nuevaVidaTotal = Math.max(8, (dadoVida + modCon) * nivel);
 
 		int vidaAnteriorTotal = p.getVida_total() != null ? p.getVida_total() : nuevaVidaTotal;
 		int vidaActual = p.getVida() != null ? p.getVida() : nuevaVidaTotal;
@@ -117,30 +161,39 @@ public class ReglasDnD {
 	}
 
 	/**
-	 * Aplica mejora de atributo principal en niveles pares (2, 4, 6, 8...)
-	 * y devuelve un mensaje descriptivo del progreso.
+	 * En niveles pares (2, 4, 6, 8...) mejora en +1 el atributo principal de la clase.
 	 */
-	public static String aplicarMejoraNivel(Personaje p, int nuevoNivel) {
-		if (p == null || p.getEst() == null || nuevoNivel % 2 != 0) {
-			return "";
-		}
+	public static String mejorarAtributoPorNivel(Personaje p) {
+		if (p == null || p.getEst() == null || p.getNivel() == null) return "";
+		if (p.getNivel() % 2 != 0) return "";
+
 		Estadisticas e = p.getEst();
-		RolCombateClase rol = obtenerRolCombate(p.getClase());
-		if (rol == RolCombateClase.MARCIAL_PESADO && e.getFuerza() < 20) {
-			e.setFuerza(e.getFuerza() + 1);
-			return " (+1 FUE por maestria)";
-		} else if (rol == RolCombateClase.FURTIVO_AGIL && e.getDestreza() < 20) {
-			e.setDestreza(e.getDestreza() + 1);
-			return " (+1 DES por reflejos)";
-		} else if (rol == RolCombateClase.ARCANO && e.getInteligencia() < 20) {
-			e.setInteligencia(e.getInteligencia() + 1);
-			return " (+1 INT por estudio)";
-		} else if (rol == RolCombateClase.DIVINO_SOPORTE && e.getSabiduria() < 20) {
-			e.setSabiduria(e.getSabiduria() + 1);
-			return " (+1 SAB por devocion)";
-		} else if (e.getConstitucion() < 20) {
-			e.setConstitucion(e.getConstitucion() + 1);
-			return " (+1 CON por aguante)";
+		String clase = p.getClase().name();
+		if (clase.equals("MAGO") || clase.equals("ARTIFICE")) {
+			if (e.getInteligencia() < 20) {
+				e.setInteligencia(e.getInteligencia() + 1);
+				return " (+1 INT)";
+			}
+		} else if (clase.equals("DRUIDA") || clase.startsWith("CL")) {
+			if (e.getSabiduria() < 20) {
+				e.setSabiduria(e.getSabiduria() + 1);
+				return " (+1 SAB)";
+			}
+		} else if (clase.equals("BARDO") || clase.equals("BRUJO") || clase.equals("HECHICERO")) {
+			if (e.getCarisma() < 20) {
+				e.setCarisma(e.getCarisma() + 1);
+				return " (+1 CAR)";
+			}
+		} else if (clase.equals("PICARO") || clase.equals("MONJE") || clase.equals("EXPLORADOR")) {
+			if (e.getDestreza() < 20) {
+				e.setDestreza(e.getDestreza() + 1);
+				return " (+1 DES)";
+			}
+		} else {
+			if (e.getFuerza() < 20) {
+				e.setFuerza(e.getFuerza() + 1);
+				return " (+1 FUE)";
+			}
 		}
 		return "";
 	}
@@ -189,52 +242,6 @@ public class ReglasDnD {
 		return "FUE";
 	}
 
-	public static RolCombateClase obtenerRolCombate(TipoClase clase) {
-		if (clase == null) return RolCombateClase.MARCIAL_PESADO;
-		String c = clase.name();
-		if (c.equals("MAGO") || c.equals("HECHICERO") || c.equals("BRUJO") || c.equals("ARTIFICE")) {
-			return RolCombateClase.ARCANO;
-		}
-		if (c.equals("DRUIDA") || c.equals("BARDO") || c.startsWith("CL")) {
-			return RolCombateClase.DIVINO_SOPORTE;
-		}
-		if (c.equals("PICARO") || c.equals("MONJE") || c.equals("EXPLORADOR")) {
-			return RolCombateClase.FURTIVO_AGIL;
-		}
-		return RolCombateClase.MARCIAL_PESADO;
-	}
-
-	public static String nombreHabilidadClase(TipoClase clase) {
-		switch (obtenerRolCombate(clase)) {
-			case ARCANO:
-				return "Rayo de la Siesta (Arde)";
-			case DIVINO_SOPORTE:
-				return "Sermon de Barra (Cura+Miedo)";
-			case FURTIVO_AGIL:
-				return "Golpe Trapacero (Ventaja)";
-			default:
-				return "Mandoble Castizo (Aturde)";
-		}
-	}
-
-	public static String descripcionHabilidadClase(TipoClase clase) {
-		switch (obtenerRolCombate(clase)) {
-			case ARCANO:
-				return "Conjuro que ignora armadura pesada y deja QUEMADURA (2 turnos).";
-			case DIVINO_SOPORTE:
-				return "Daño sagrado, cura 1d6+mod PV a Paco y puede causar MIEDO.";
-			case FURTIVO_AGIL:
-				return "Tira con VENTAJA (2d20) e inflige +1d6 de daño furtivo.";
-			default:
-				return "Golpe brutal (-2 ataque, +1d8 daño) que puede ATURDIR 1 turno.";
-		}
-	}
-
-	public static boolean esLanzadorDeConjuros(TipoClase clase) {
-		RolCombateClase rol = obtenerRolCombate(clase);
-		return rol == RolCombateClase.ARCANO || rol == RolCombateClase.DIVINO_SOPORTE;
-	}
-
 	public static String aplicarLibro(Personaje p, Item libro) {
 		Estadisticas e = p.getEst();
 		String nombre = libro.getNombre().toLowerCase();
@@ -250,7 +257,7 @@ public class ReglasDnD {
 		} else if (nombre.contains("destreza")) {
 			e.setDestreza(Math.min(20, e.getDestreza() + 2));
 			recalcularDerivados(p, 0);
-			return "¡Leido! +2 Destreza. Esquivas hasta las llamadas de spam a la hora de la siesta.";
+			return "¡Leido! +2 Destreza. Esquivas llamadas de spam a la hora de la siesta.";
 		} else if (nombre.contains("constitucion")) {
 			e.setConstitucion(Math.min(20, e.getConstitucion() + 2));
 			recalcularDerivados(p, 0);
@@ -268,22 +275,70 @@ public class ReglasDnD {
 		return "Has hojeado " + libro.getNombre() + " con cara de entendido.";
 	}
 
+	// =========================================================================
+	// FABRICAS SEGURAS DE ITEMS (CON RESPALDO ANTI-NULL)
+	// =========================================================================
+
+	public static Item crearArmaSegura(String nombre) {
+		Item item = Item.crearArma(nombre);
+		if (item == null) {
+			item = Item.crearArma("Espada comun");
+		}
+		if (item == null) {
+			item = Item.obtenerItemAleatorio(Rareza.COMUN);
+		}
+		return item;
+	}
+
+	public static Item crearArmaduraSegura(String nombre) {
+		Item item = Item.crearArmadura(nombre);
+		if (item == null) {
+			item = Item.crearArmadura("Armadura de cuero");
+		}
+		if (item == null) {
+			item = Item.obtenerItemAleatorio(Rareza.COMUN);
+		}
+		return item;
+	}
+
+	public static Item crearPocionSegura(String nombre) {
+		Item item = Item.crearPocion(nombre);
+		if (item == null) {
+			item = Item.crearPocion("Pocion de curacion (15p)");
+		}
+		if (item == null) {
+			item = Item.obtenerItemAleatorio(Rareza.COMUN);
+		}
+		return item;
+	}
+
+	public static Item crearLibroSegura(String nombre) {
+		Item item = Item.crearLibro(nombre);
+		if (item == null) {
+			item = Item.crearLibro("Libro de boost de fuerza");
+		}
+		if (item == null) {
+			item = Item.obtenerItemAleatorio(Rareza.RARO);
+		}
+		return item;
+	}
+
 	public static Item crearObjetoMemeAleatorio() {
 		String[] memes = {
 			"Un paraguas normal y corriente",
 			"Sarten de hierro de la abuela",
 			"Palo con forma de espada"
 		};
-		return Item.crearArma(memes[RNG.nextInt(memes.length)]);
+		return crearArmaSegura(memes[RNG.nextInt(memes.length)]);
 	}
 
-	public static int valorVentaItem(Item item) {
+	public static int calcularValorVenta(Item item) {
 		if (item == null || item.getRareza() == null) return 8;
 		switch (item.getRareza()) {
-			case COMUN: return 10;
-			case RARO: return 24;
-			case EPICO: return 45;
-			case LEGENDARIO: return 85;
+			case COMUN: return 12;
+			case RARO: return 28;
+			case EPICO: return 55;
+			case LEGENDARIO: return 110;
 			default: return 10;
 		}
 	}
@@ -315,22 +370,18 @@ public class ReglasDnD {
 		Estadisticas est = new Estadisticas(16, 13, 15, 12, 10, 14);
 		Personaje paco = new Personaje("Paco", "Porras", 1, TipoClase.GUERRERO, TipoArmadura.ARMMEDIANA, est, 0, 0, 0);
 
-		Item espada = Item.crearArma("Espada comun");
-		Item cuero = Item.crearArmadura("Armadura de cuero");
-		Item pocion = Item.crearPocion("Pocion de curacion (15p)");
-		Item acido = Item.crearPocion("Frasco de acido debil");
+		Item espada = crearArmaSegura("Espada comun");
+		Item cuero = crearArmaduraSegura("Armadura de cuero");
+		Item pocion = crearPocionSegura("Pocion de curacion (15p)");
+		Item acido = crearPocionSegura("Frasco de acido debil");
 
-		if (espada != null) {
-			paco.getInventario().agregarItem(espada);
-			paco.setArma_equipada(espada);
-		}
-		if (cuero != null) {
-			paco.getInventario().agregarItem(cuero);
-			paco.setArmadura_equipada(cuero);
-		}
-		if (pocion != null) paco.getInventario().agregarItem(pocion);
-		if (acido != null) paco.getInventario().agregarItem(acido);
+		paco.getInventario().agregarItem(espada);
+		paco.getInventario().agregarItem(cuero);
+		paco.getInventario().agregarItem(pocion);
+		paco.getInventario().agregarItem(acido);
 
+		paco.setArma_equipada(espada);
+		paco.setArmadura_equipada(cuero);
 		recalcularDerivados(paco, 0);
 		return paco;
 	}

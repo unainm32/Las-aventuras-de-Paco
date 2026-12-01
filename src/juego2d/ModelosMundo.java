@@ -4,22 +4,8 @@ import java.awt.Color;
 
 import paco.Item;
 import paco.Rareza;
-import paco.TipoItem;
 
-public class ModelosJuego {
-
-	public enum EstadoJuego {
-		MENU,
-		CREAR_PERSONAJE,
-		INTRO,
-		JUGANDO,
-		COMBATE,
-		INVENTARIO,
-		TIENDA,
-		FICHA_AYUDA,
-		VICTORIA,
-		GAME_OVER
-	}
+public class ModelosMundo {
 
 	public enum ComportamientoIA {
 		PATRULLA_H,
@@ -28,28 +14,10 @@ public class ModelosJuego {
 		GUARDIAN
 	}
 
-	public enum RolCombateClase {
-		MARCIAL_PESADO,
-		FURTIVO_AGIL,
-		ARCANO,
-		DIVINO_SOPORTE
-	}
-
-	public enum EstadoTemporal {
-		ATURDIDO,
-		MIEDO,
-		QUEMADURA,
-		DEFENSA,
-		BENDECIDO
-	}
-
-	public interface ContextoJuego {
-		void agregarLog(String texto);
-		void agregarTextoFlotante(double x, double y, String texto, Color color);
-		void activarShake(int frames);
-		void ganarExperiencia(int xp);
-		void iniciarCombateCon(Enemigo2D enemigo);
-		void abrirTienda();
+	public enum RangoEnemigo {
+		NORMAL,
+		MINIBOSS,
+		JEFE_FINAL
 	}
 
 	public static class TiradaVisual {
@@ -152,64 +120,62 @@ public class ModelosJuego {
 
 	public static class EventoMapa2D {
 		public String id;
-		public String tipo; // "TRAMPA" o "PUERTA"
+		public String tipo; // "TRAMPA", "PUERTA" o "CARTEL"
 		public int zona;
 		public int col;
 		public int fila;
 		public String nombre;
-		public String statCheck;
+		public String textoLore;
+		public String statCheck; // "DES", "FUE", "SAB"
 		public int cd;
 		public boolean detectado;
 		public boolean resuelto;
 
 		public EventoMapa2D(String id, String tipo, int zona, int col, int fila,
-				String nombre, String statCheck, int cd) {
+				String nombre, String textoLore, String statCheck, int cd) {
 			this.id = id;
 			this.tipo = tipo;
 			this.zona = zona;
 			this.col = col;
 			this.fila = fila;
 			this.nombre = nombre;
+			this.textoLore = textoLore;
 			this.statCheck = statCheck;
 			this.cd = cd;
-			this.detectado = tipo.equals("PUERTA");
+			this.detectado = !tipo.equals("TRAMPA");
 			this.resuelto = false;
 		}
 	}
 
-	public static class ArticuloTienda {
-		public String nombre;
-		public String descripcion;
+	public static class ObjetoTienda {
+		public String categoria; // "ARMA", "ARMADURA", "POCION", "LIBRO"
+		public String idCreacion;
+		public String nombreMostrar;
 		public int precioOro;
-		public TipoItem tipoItem;
-		public String claveCreacion;
-		public Rareza rareza;
+		public int stock;
 
-		public ArticuloTienda(String nombre, String descripcion, int precioOro,
-				TipoItem tipoItem, String claveCreacion, Rareza rareza) {
-			this.nombre = nombre;
-			this.descripcion = descripcion;
+		public ObjetoTienda(String categoria, String idCreacion, String nombreMostrar, int precioOro, int stock) {
+			this.categoria = categoria;
+			this.idCreacion = idCreacion;
+			this.nombreMostrar = nombreMostrar;
 			this.precioOro = precioOro;
-			this.tipoItem = tipoItem;
-			this.claveCreacion = claveCreacion;
-			this.rareza = rareza;
+			this.stock = stock;
 		}
 
-		public Item crearInstanciaItem() {
-			if (tipoItem == TipoItem.ARMA) {
-				return Item.crearArma(claveCreacion);
-			} else if (tipoItem == TipoItem.ARMADURA) {
-				return Item.crearArmadura(claveCreacion);
-			} else if (tipoItem == TipoItem.POCION) {
-				return Item.crearPocion(claveCreacion);
-			} else if (tipoItem == TipoItem.LIBRO) {
-				return Item.crearLibro(claveCreacion);
+		public Item instanciarItem() {
+			if ("ARMA".equals(categoria)) {
+				return ReglasDnD.crearArmaSegura(idCreacion);
+			} else if ("ARMADURA".equals(categoria)) {
+				return ReglasDnD.crearArmaduraSegura(idCreacion);
+			} else if ("LIBRO".equals(categoria)) {
+				return ReglasDnD.crearLibroSegura(idCreacion);
 			}
-			return null;
+			return ReglasDnD.crearPocionSegura(idCreacion);
 		}
 	}
 
 	public static class Enemigo2D {
+		public String id;
 		public int zona;
 		public double x;
 		public double y;
@@ -225,7 +191,7 @@ public class ModelosJuego {
 		public String ataqueEspecialNombre;
 		public String statSalvacion; // "SAB" o "CON"
 		public int cdSalvacion;
-		public EstadoTemporal estadoAplicadoEspecial;
+		public ReglasDnD.EstadoAlterado efectoEspecial;
 
 		public int vidaMax;
 		public int vida;
@@ -237,33 +203,28 @@ public class ModelosJuego {
 		public int xpRecompensa;
 		public int oroRecompensa;
 		public Rareza rarezaDrop;
-		public boolean esMinijefe;
-		public boolean esJefe;
-		public boolean fase2Activada;
-		public boolean sueltaSelloComunidad;
+		public RangoEnemigo rango;
 		public boolean derrotado;
+		public boolean fase2Activada;
 		public Color colorPrincipal;
 		public String tipoVisual;
 
-		// Estados temporales en combate
-		public int turnosAturdido = 0;
-		public int turnosMiedo = 0;
-		public int turnosQuemadura = 0;
-
-		public Enemigo2D(int zona, int col, int fila, String nombre, String fraseEntrada,
+		public Enemigo2D(String id, int zona, int col, int fila, String nombre, String fraseEntrada,
 				int vidaMax, int ca, int bonoAtaque, int dadoDano, int bonoDano,
 				int modIniciativa, int xpRecompensa, int oroRecompensa, Rareza rarezaDrop,
-				boolean esMinijefe, boolean esJefe, Color colorPrincipal, String tipoVisual,
-				ComportamientoIA ia, String ataqueEspecialNombre, String statSalvacion,
-				int cdSalvacion, EstadoTemporal estadoAplicadoEspecial) {
+				RangoEnemigo rango, Color colorPrincipal, String tipoVisual, ComportamientoIA ia,
+				String ataqueEspecialNombre, String statSalvacion, int cdSalvacion,
+				ReglasDnD.EstadoAlterado efectoEspecial) {
+			this.id = id;
 			this.zona = zona;
-			this.x = col * 48 + 6;
-			this.y = fila * 48 + 6;
+			this.x = col * PanelJuego.TILE + 6;
+			this.y = fila * PanelJuego.TILE + 6;
 			this.origenX = this.x;
 			this.origenY = this.y;
 			this.ia = ia;
-			this.velocidadPatrulla = (esJefe || esMinijefe) ? 0.0
-					: (ia == ComportamientoIA.ACECHADOR ? 1.15 : 0.85);
+			this.rango = rango;
+			this.velocidadPatrulla = (rango == RangoEnemigo.JEFE_FINAL) ? 0.0
+					: (ia == ComportamientoIA.ACECHADOR ? 1.2 : 0.85);
 			this.nombre = nombre;
 			this.fraseEntrada = fraseEntrada;
 			this.vidaMax = vidaMax;
@@ -276,31 +237,22 @@ public class ModelosJuego {
 			this.xpRecompensa = xpRecompensa;
 			this.oroRecompensa = oroRecompensa;
 			this.rarezaDrop = rarezaDrop;
-			this.esMinijefe = esMinijefe;
-			this.esJefe = esJefe;
-			this.fase2Activada = false;
-			this.sueltaSelloComunidad = false;
 			this.derrotado = false;
+			this.fase2Activada = false;
 			this.colorPrincipal = colorPrincipal;
 			this.tipoVisual = tipoVisual;
 			this.ataqueEspecialNombre = ataqueEspecialNombre;
 			this.statSalvacion = statSalvacion;
 			this.cdSalvacion = cdSalvacion;
-			this.estadoAplicadoEspecial = estadoAplicadoEspecial;
+			this.efectoEspecial = efectoEspecial;
 		}
 
-		public void limpiarEstados() {
-			turnosAturdido = 0;
-			turnosMiedo = 0;
-			turnosQuemadura = 0;
+		public boolean esJefeFinal() {
+			return rango == RangoEnemigo.JEFE_FINAL;
 		}
 
-		public String textoEstados() {
-			StringBuilder sb = new StringBuilder();
-			if (turnosAturdido > 0) sb.append("[ATURDIDO:").append(turnosAturdido).append("] ");
-			if (turnosMiedo > 0) sb.append("[MIEDO:").append(turnosMiedo).append("] ");
-			if (turnosQuemadura > 0) sb.append("[ARDIENDO:").append(turnosQuemadura).append("] ");
-			return sb.toString().trim();
+		public boolean esMiniboss() {
+			return rango == RangoEnemigo.MINIBOSS;
 		}
 	}
 }

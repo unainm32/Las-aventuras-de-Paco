@@ -8,7 +8,7 @@ public class VentanaJuego extends JFrame {
 	private PanelJuego panelJuego;
 
 	public VentanaJuego() {
-		setTitle("Las Aventuras de Paco - Edicion D&D 2D Expandida");
+		setTitle("Las Aventuras de Paco - Edicion Epica D&D 2D (6 Zonas)");
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setResizable(false);
 

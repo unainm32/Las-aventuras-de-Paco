@@ -20,17 +20,18 @@ import java.util.List;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
-import juego2d.ReglasDnD.Cofre2D;
-import juego2d.ReglasDnD.ComportamientoIA;
-import juego2d.ReglasDnD.Enemigo2D;
-import juego2d.ReglasDnD.EventoMapa2D;
-import juego2d.ReglasDnD.Npc2D;
-import juego2d.ReglasDnD.TextoFlotante;
-import juego2d.ReglasDnD.TiradaVisual;
+import juego2d.ModelosMundo.Cofre2D;
+import juego2d.ModelosMundo.ComportamientoIA;
+import juego2d.ModelosMundo.Enemigo2D;
+import juego2d.ModelosMundo.EventoMapa2D;
+import juego2d.ModelosMundo.Npc2D;
+import juego2d.ModelosMundo.ObjetoTienda;
+import juego2d.ModelosMundo.TextoFlotante;
+import juego2d.ModelosMundo.TiradaVisual;
+import juego2d.ReglasDnD.EstadoAlterado;
 import paco.Estadisticas;
 import paco.Item;
 import paco.Personaje;
-import paco.Rareza;
 import paco.TipoArmadura;
 import paco.TipoClase;
 import paco.TipoItem;
@@ -39,7 +40,7 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 
 	private static final long serialVersionUID = 1L;
 
-	// Dimensiones de ventana (comoda en portatiles 1366x768 y monitores 1080p)
+	// Dimensiones de ventana (960 x 706)
 	public static final int TILE = 48;
 	public static final int COLS = 20;
 	public static final int FILAS = 11;
@@ -49,15 +50,6 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 	public static final int MAPA_ALTO = FILAS * TILE; // 528
 	public static final int ALTO = HUD_ALTO + MAPA_ALTO + LOG_ALTO; // 706
 
-	// Tipos de casilla
-	private static final int SUELO = 0;
-	private static final int ARBOL = 1; // Arbol en exterior / Barril en bodega
-	private static final int ROCA = 2;  // Roca en exterior / Muro de piedra en bodega
-	private static final int CAMINO = 3;
-	private static final int AGUA = 4;  // Arroyo en exterior / Charco de vino en bodega
-	private static final int HOGUERA = 5;
-	private static final int MONOLITO = 6; // Monolito en bosque / Tablon en pueblo
-
 	public enum EstadoJuego {
 		MENU,
 		CREAR_PERSONAJE,
@@ -65,6 +57,7 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		JUGANDO,
 		COMBATE,
 		INVENTARIO,
+		TIENDA,
 		FICHA_AYUDA,
 		VICTORIA,
 		GAME_OVER
@@ -77,41 +70,22 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 	private int tickAnimacion = 0;
 	private int shakeFrames = 0;
 
+	// Sub-sistemas del juego
+	private final GestorMundo mundo = new GestorMundo();
+	private final GestorMisiones misiones = new GestorMisiones();
+	private final MotorCombate combate = new MotorCombate();
+
 	// Jugador (instancia real del paquete paco)
 	private Personaje paco;
 	private double jugadorX = 4 * TILE + 8;
 	private double jugadorY = 5 * TILE + 8;
 	private final int jugadorTam = 32;
-	private double velocidadJugador = 3.2;
+	private final double velocidadJugador = 3.3;
 	private int xpActual = 0;
 	private int xpSiguienteNivel = 60;
-	private int enemigosDerrotados = 0;
-	private int bonoDefensaCombate = 0;
-
-	// Progreso de misiones y eventos del mundo
-	private boolean monolitoResuelto = false;
-	private boolean ermitanoBendecido = false;
-	private int misionTupperEstado = 0; // 0=no aceptada, 1=activa, 2=tupper conseguido, 3=entregada
-	private int misionVecinaEstado = 0; // 0=no aceptada, 1=activa, 2=completada
 
 	// Controles de movimiento continuo
 	private boolean movArriba, movAbajo, movIzquierda, movDerecha;
-
-	// Mundo: 4 zonas interconectadas
-	private int zonaActual = 0;
-	private int[][][] mapas;
-	private final String[] nombresZonas = {
-		"Zona 1: Plaza del Bar «El Dado Cojo» (Pueblo)",
-		"Zona 2: Bosque del Pinar de Paco",
-		"Zona 3: Bodega Subterranea de los Morosos",
-		"Zona 4: Claro de la Tortilla Maldita (Jefe)"
-	};
-
-	private List<Cofre2D> cofres = new ArrayList<>();
-	private List<Enemigo2D> enemigos = new ArrayList<>();
-	private List<Npc2D> npcs = new ArrayList<>();
-	private List<EventoMapa2D> eventosMapa = new ArrayList<>();
-	private List<TextoFlotante> textosFlotantes = new ArrayList<>();
 
 	// Pantalla de Introduccion / Lore
 	private int paginaIntro = 0;
@@ -132,11 +106,11 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 			"ajustandose el bigote antes de bajar a la Plaza del Bar «El Dado Cojo»."
 		},
 		{
-			"CAPITULO III: TU MISION EN ESTA AVENTURA",
-			"• Habla con los vecinos de la Plaza (E) para aceptar encargos y conseguir equipo.",
-			"• Explora el Bosque del Pinar (Este) y la Bodega Subterranea (Sur).",
-			"• Supera tiradas de d20 en trampas, puertas, monolitos y combates por turnos.",
-			"• Encuentra un arma legendaria meme y derrota a Don Dragon de la Comunidad!"
+			"CAPITULO III: TU MISION EN ESTA AVENTURA (6 ZONAS)",
+			"• Habla con los vecinos (E) para aceptar encargos y pulsa (T) en mercaderes para comerciar.",
+			"• Explora la Plaza, el Bosque del Pinar, la Bodega, las Minas y las Ruinas de la Torre.",
+			"• Supera tiradas de d20 en trampas, puertas, monolitos y combates tacticos por turnos.",
+			"• ¡Llega al Claro de la Tortilla Maldita y derrota a Don Dragon de la Comunidad!"
 		}
 	};
 
@@ -150,28 +124,27 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 
 	// Creador de personaje
 	private int cursorCreador = 0;
-	private int indiceClase = 4; // GUERRERO
-	private int indiceArmadura = 2; // ARMMEDIANA
-	private int[] statsCreador = { 12, 12, 12, 10, 10, 10 };
+	private int indiceClase = 0;
+	private int indiceArmadura = 2;
+	private final int[] statsCreador = { 12, 12, 12, 10, 10, 10 };
 	private int puntosLibres = 15;
-
-	// Combate por turnos
-	private Enemigo2D enemigoActual;
-	private int opcionCombate = 0;
-	private int cooldownTecnica = 0;
-	private int turnoCombate = 1;
-	private boolean turnoJugador = true;
-	private int esperaTurnoEnemigo = 0;
-	private String mensajeCombatePrincipal = "";
-	private String mensajeCombateSecundario = "";
 
 	// Inventario
 	private int cursorInventario = 0;
 	private String mensajeInventario = "ENTER: Equipar/Usar | X: Tirar | ESC/I: Volver";
 
-	// Visualizacion de tiradas d20 y registro de eventos
-	private TiradaVisual tiradaVisual = new TiradaVisual();
-	private List<String> logEventos = new ArrayList<>();
+	// Tienda
+	private Npc2D mercaderActual;
+	private List<ObjetoTienda> catalogoTiendaActivo = new ArrayList<>();
+	private boolean tiendaModoVender = false;
+	private int cursorTiendaCompra = 0;
+	private int cursorTiendaVenta = 0;
+	private String mensajeTienda = "W/S: Elegir | A/D: Comprar/Vender | ENTER: Confirmar | ESC/T: Salir";
+
+	// Visualizacion de tiradas d20, flotantes y registro de eventos
+	private final TiradaVisual tiradaVisual = new TiradaVisual();
+	private final List<TextoFlotante> textosFlotantes = new ArrayList<>();
+	private final List<String> logEventos = new ArrayList<>();
 
 	public PanelJuego() {
 		setPreferredSize(new Dimension(ANCHO, ALTO));
@@ -179,8 +152,16 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		setFocusable(true);
 		addKeyListener(this);
 
-		construirMapas();
-		agregarLog("¡Bienvenido a Las Aventuras de Paco! Elige una opcion en el menu.");
+		// Seleccionar GUERRERO por defecto en el creador si existe
+		TipoClase[] clases = TipoClase.values();
+		for (int i = 0; i < clases.length; i++) {
+			if (clases[i].name().equals("GUERRERO")) {
+				indiceClase = i;
+				break;
+			}
+		}
+
+		agregarLog("¡Bienvenido a Las Aventuras de Paco (Edicion 6 Zonas)! Elige una opcion.");
 		timer = new Timer(16, this); // ~60 FPS
 	}
 
@@ -189,187 +170,91 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		timer.start();
 	}
 
-	private void construirMapas() {
-		mapas = new int[4][FILAS][COLS];
+	// =========================================================================
+	// METODOS PUBLICOS USADOS POR GestorMisiones Y MotorCombate
+	// =========================================================================
 
-		// ZONA 0: Plaza del Bar "El Dado Cojo" (Este -> Zona 1 en filas 4-6; Sur -> Zona 2 en cols 8-10)
-		mapas[0] = new int[][] {
-			{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 },
-			{ 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2 },
-			{ 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 0, 1 },
-			{ 1, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 6, 0, 0, 4, 4, 0, 0, 1 },
-			{ 1, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 },
-			{ 1, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 },
-			{ 1, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 },
-			{ 1, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 1, 0, 0, 1 },
-			{ 2, 0, 1, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 1, 0, 0, 2 },
-			{ 2, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 2 },
-			{ 2, 2, 1, 1, 1, 2, 2, 2, 3, 3, 3, 2, 2, 2, 1, 1, 1, 2, 2, 2 }
-		};
-
-		// ZONA 1: Bosque del Pinar de Paco (Oeste -> Zona 0 en filas 4-6; Este -> Zona 3 en filas 4-6)
-		mapas[1] = new int[][] {
-			{ 2, 2, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 2, 2, 1, 1, 2, 2 },
-			{ 2, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2 },
-			{ 1, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1 },
-			{ 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 4, 4, 0, 0, 1 },
-			{ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 },
-			{ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 },
-			{ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 },
-			{ 1, 0, 0, 0, 3, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1 },
-			{ 2, 0, 4, 4, 3, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2 },
-			{ 2, 0, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 2 },
-			{ 2, 2, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 2, 2, 2 }
-		};
-
-		// ZONA 2: Bodega Subterranea de los Morosos (Norte -> Zona 0 en cols 8-10; puerta en (14,5))
-		mapas[2] = new int[][] {
-			{ 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2 },
-			{ 2, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 2, 0, 0, 0, 0, 2 },
-			{ 2, 0, 1, 1, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 2, 0, 0, 0, 0, 2 },
-			{ 2, 0, 0, 0, 0, 5, 0, 0, 3, 3, 3, 0, 0, 0, 2, 0, 0, 0, 0, 2 },
-			{ 2, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 2 },
-			{ 2, 0, 4, 4, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 2, 3, 3, 3, 0, 2 },
-			{ 2, 0, 4, 4, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 2 },
-			{ 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2 },
-			{ 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2 },
-			{ 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2 },
-			{ 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 }
-		};
-
-		// ZONA 3: Claro de la Tortilla Maldita (Oeste -> Zona 1 en filas 4-6; Jefe en (16,5))
-		mapas[3] = new int[][] {
-			{ 2, 2, 2, 1, 1, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 2, 2 },
-			{ 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2 },
-			{ 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2 },
-			{ 1, 0, 1, 0, 0, 5, 0, 0, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2 },
-			{ 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 3, 3, 0, 0, 0, 2 },
-			{ 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 2 },
-			{ 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 3, 3, 0, 0, 0, 2 },
-			{ 1, 0, 0, 2, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 1, 0, 2 },
-			{ 1, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2 },
-			{ 2, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2 },
-			{ 2, 2, 2, 1, 1, 1, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 1, 1, 2, 2 }
-		};
+	public void agregarLog(String texto) {
+		logEventos.add(texto);
+		while (logEventos.size() > 3) {
+			logEventos.remove(0);
+		}
 	}
 
-	private void poblarMundo() {
-		construirMapas(); // Restaura puertas cerradas si se reinicia partida
-		cofres.clear();
-		enemigos.clear();
-		npcs.clear();
-		eventosMapa.clear();
-		textosFlotantes.clear();
+	public void agregarTextoFlotante(double x, double y, String texto, Color color) {
+		textosFlotantes.add(new TextoFlotante(x, y, texto, color));
+	}
 
-		zonaActual = 0;
+	public void lanzarDadoVisual(int d20, String titulo, String detalle) {
+		tiradaVisual.lanzar(d20, titulo, detalle);
+	}
+
+	public void activarShake(int frames) {
+		this.shakeFrames = Math.max(this.shakeFrames, frames);
+	}
+
+	public void ganarExperiencia(int xp) {
+		xpActual += xp;
+		while (xpActual >= xpSiguienteNivel) {
+			xpActual -= xpSiguienteNivel;
+			paco.setNivel(paco.getNivel() + 1);
+			xpSiguienteNivel = (int) (xpSiguienteNivel * 1.5);
+			String mejoraStat = ReglasDnD.mejorarAtributoPorNivel(paco);
+			ReglasDnD.recalcularDerivados(paco, 0);
+			paco.setVida(paco.getVida_total());
+			agregarLog("¡SUBES A NIVEL " + paco.getNivel() + mejoraStat + "! Vida max: " + paco.getVida_total()
+					+ " PV. ¡Salud restaurada!");
+			agregarTextoFlotante(jugadorX, HUD_ALTO + jugadorY - 24, "¡NIVEL " + paco.getNivel() + "!", new Color(255, 220, 75));
+		}
+	}
+
+	public void abrirInventarioDesdeCombate() {
+		estadoPrevioModal = EstadoJuego.COMBATE;
+		cursorInventario = 0;
+		mensajeInventario = "COMBATE -> ENTER: Beber/Arrojar pocion o equipar | ESC: Volver";
+		estado = EstadoJuego.INVENTARIO;
+	}
+
+	public void finalizarHuidaCombate(String mensaje) {
+		agregarLog(mensaje);
+		jugadorX = Math.max(TILE, jugadorX - TILE);
+		estado = EstadoJuego.JUGANDO;
+	}
+
+	public void completarVictoriaCombate(String nombreVencido, int xpGanada, int oroGanado, String textoBotin, boolean eraJefeFinal) {
+		agregarLog("¡Vences a " + nombreVencido + "! +" + xpGanada + " XP, +" + oroGanado + " oro." + textoBotin);
+		ganarExperiencia(xpGanada);
+		if (eraJefeFinal) {
+			estado = EstadoJuego.VICTORIA;
+		} else {
+			estado = EstadoJuego.JUGANDO;
+		}
+	}
+
+	public void activarGameOver() {
+		estado = EstadoJuego.GAME_OVER;
+	}
+
+	// =========================================================================
+	// INICIALIZACION DE PARTIDA
+	// =========================================================================
+
+	private void prepararNuevaPartida() {
+		mundo.construirMapas();
+		misiones.reiniciar();
+		textosFlotantes.clear();
+		limpiarTeclasMovimiento();
+
+		mundo.zonaActual = 0;
 		jugadorX = 4 * TILE + 8;
 		jugadorY = 5 * TILE + 8;
 		xpActual = 0;
 		xpSiguienteNivel = 60;
-		enemigosDerrotados = 0;
-		bonoDefensaCombate = 0;
-		monolitoResuelto = false;
-		ermitanoBendecido = false;
-		misionTupperEstado = 0;
-		misionVecinaEstado = 0;
-		limpiarTeclasMovimiento();
-
-		// --- NPCs ---
-		npcs.add(new Npc2D("manolo", 0, 5, 3, "Tabernero Manolo", "Encargo: El Tupper Perdido",
-				new Color(210, 145, 55), true));
-		npcs.add(new Npc2D("angustias", 0, 13, 7, "Doña Angustias", "Encargo: Limpiar el Barrio",
-				new Color(145, 85, 175), false));
-		npcs.add(new Npc2D("fray", 1, 14, 2, "Fray Choricero", "Ermitaño del Pinar",
-				new Color(120, 85, 55), true));
-
-		// --- TRAMPAS Y PUERTAS CON TIRADAS DE HABILIDAD ---
-		eventosMapa.add(new EventoMapa2D("trampa_pinar", "TRAMPA", 1, 10, 5,
-				"Cepo Camuflado entre Piñas", "DES", 11));
-		eventosMapa.add(new EventoMapa2D("trampa_bodega", "TRAMPA", 2, 9, 6,
-				"Charco de Aceite de Oliva Virgen", "DES", 11));
-		eventosMapa.add(new EventoMapa2D("puerta_bodega", "PUERTA", 2, 14, 5,
-				"Puerta Reforzada de la Despensa", "DES", 12));
-
-		// --- COFRES ---
-		cofres.add(new Cofre2D(0, 2, 2, "Baul del Vecino", Rareza.COMUN,
-				Item.crearArmadura("Escudo de madera"), false, false));
-		cofres.add(new Cofre2D(1, 10, 8, "Fiambrera Olvidada", Rareza.RARO,
-				Item.crearLibro("Libro de boost de fuerza"), false, false));
-		cofres.add(new Cofre2D(1, 17, 1, "Cofre de la Siesta", Rareza.RARO,
-				null, false, false));
-		cofres.add(new Cofre2D(2, 2, 8, "Barrica del Moroso", Rareza.EPICO,
-				null, false, false));
-		cofres.add(new Cofre2D(2, 17, 5, "Cofre del Tupper Sagrado", Rareza.EPICO,
-				Item.crearLibro("Tomo de combate (Fuerza y Constitucion)"), false, true));
-		cofres.add(new Cofre2D(3, 18, 1, "Cofre Legendario de la Abuela", Rareza.LEGENDARIO,
-				null, true, false));
-		cofres.add(new Cofre2D(3, 17, 9, "Botiquin de Fiesta Mayor", Rareza.EPICO,
-				Item.crearPocion("Pocion de curacion (30p)"), false, false));
-
-		// --- ENEMIGOS (con comportamientos variados) ---
-		// Zona 1: Bosque
-		enemigos.add(new Enemigo2D(
-				1, 8, 3,
-				"Goblin Cobrador del Frac",
-				"¡Paco, debes tres cuotas del gremio de aventureros!",
-				16, 12, 3, 6, 1, 2, 30, Rareza.COMUN, false,
-				new Color(95, 175, 75), "GOBLIN", ComportamientoIA.PATRULLA_H,
-				"Factura con Recargo", "SAB", 11));
-
-		enemigos.add(new Enemigo2D(
-				1, 13, 7,
-				"Jabali con Boina de Soria",
-				"¡Oink! ¡Nadie pisa mis setas sin tirada de iniciativa!",
-				22, 13, 4, 8, 2, 1, 40, Rareza.RARO, false,
-				new Color(145, 95, 65), "JABALI", ComportamientoIA.ACECHADOR,
-				"Cabezazo Castellano", "CON", 12));
-
-		// Zona 2: Bodega Subterranea
-		enemigos.add(new Enemigo2D(
-				2, 6, 6,
-				"Esqueleto Becario sin Cotizar",
-				"Llevo 300 años de practicas y hoy me desquito contigo.",
-				24, 13, 4, 8, 2, 3, 45, Rareza.RARO, false,
-				new Color(220, 220, 210), "ESQUELETO", ComportamientoIA.PATRULLA_V,
-				"Lluvia de Fotocopias Malditas", "SAB", 12));
-
-		enemigos.add(new Enemigo2D(
-				2, 11, 8,
-				"Rata Gigante del Jamon",
-				"¡Chirr! ¡Este iberico de bellota tiene dueño!",
-				26, 14, 5, 8, 2, 3, 50, Rareza.EPICO, false,
-				new Color(130, 110, 125), "RATA", ComportamientoIA.ACECHADOR,
-				"Mordisco de Bellota", "CON", 12));
-
-		// Zona 3: Claro del Jefe
-		enemigos.add(new Enemigo2D(
-				3, 9, 2,
-				"Bandido del Tupper Vacio",
-				"¡Suelta las croquetas o saca el dado de 20!",
-				30, 14, 5, 8, 3, 2, 55, Rareza.EPICO, false,
-				new Color(185, 75, 75), "BANDIDO", ComportamientoIA.ACECHADOR,
-				"Trampa de Salsa Brava", "CON", 13));
-
-		enemigos.add(new Enemigo2D(
-				3, 12, 7,
-				"Alguacil de la Derrama",
-				"¡Alto ahi! Se requiere sello municipal para molestar al Presidente.",
-				32, 15, 5, 8, 3, 1, 60, Rareza.EPICO, false,
-				new Color(70, 105, 165), "ALGUACIL", ComportamientoIA.GUARDIAN,
-				"Multa por Ruidos", "SAB", 13));
-
-		enemigos.add(new Enemigo2D(
-				3, 16, 5,
-				"Don Dragon de la Comunidad",
-				"¡SOY EL PRESIDENTE DE LA ESCALERA Y VOY A APROBAR UNA DERRAMA!",
-				50, 15, 6, 10, 3, 2, 140, Rareza.LEGENDARIO, true,
-				new Color(150, 40, 185), "JEFE", ComportamientoIA.GUARDIAN,
-				"Derrama Extraordinaria", "SAB", 13));
 	}
 
 	private void iniciarPartidaRapida() {
 		paco = ReglasDnD.crearPacoRapido();
-		poblarMundo();
+		prepararNuevaPartida();
 		paginaIntro = 0;
 		estado = EstadoJuego.INTRO;
 	}
@@ -385,59 +270,48 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 
 		Item armaInicial;
 		if (ReglasDnD.esLanzadorDeConjuros(clase)) {
-			armaInicial = Item.crearArma("Baston de aprendiz");
+			armaInicial = ReglasDnD.crearArmaSegura("Baston de aprendiz");
 		} else if (clase == TipoClase.PICARO || clase == TipoClase.EXPLORADOR) {
-			armaInicial = Item.crearArma("Daga comun");
+			armaInicial = ReglasDnD.crearArmaSegura("Daga comun");
 		} else {
-			armaInicial = Item.crearArma("Espada comun");
+			armaInicial = ReglasDnD.crearArmaSegura("Espada comun");
 		}
 
 		paco.getInventario().agregarItem(armaInicial);
 		paco.setArma_equipada(armaInicial);
 
 		if (armaduraTipo == TipoArmadura.ARMLIGERA) {
-			Item tunica = Item.crearArmadura("Tunica de tela");
+			Item tunica = ReglasDnD.crearArmaduraSegura("Tunica de tela");
 			paco.getInventario().agregarItem(tunica);
 			paco.setArmadura_equipada(tunica);
 		} else if (armaduraTipo == TipoArmadura.ARMMEDIANA) {
-			Item cuero = Item.crearArmadura("Armadura de cuero");
+			Item cuero = ReglasDnD.crearArmaduraSegura("Armadura de cuero");
 			paco.getInventario().agregarItem(cuero);
 			paco.setArmadura_equipada(cuero);
 		} else if (armaduraTipo == TipoArmadura.ARMPESADA) {
-			Item hierro = Item.crearArmadura("Armadura de hierro");
+			Item hierro = ReglasDnD.crearArmaduraSegura("Armadura de hierro");
 			paco.getInventario().agregarItem(hierro);
 			paco.setArmadura_equipada(hierro);
 		} else if (armaduraTipo == TipoArmadura.ESCUDO) {
-			Item escudo = Item.crearArmadura("Escudo de madera");
+			Item escudo = ReglasDnD.crearArmaduraSegura("Escudo de madera");
 			paco.getInventario().agregarItem(escudo);
 			paco.setEscudo_equipado(escudo);
 		}
 
-		paco.getInventario().agregarItem(Item.crearPocion("Pocion de curacion (15p)"));
-		paco.getInventario().agregarItem(Item.crearPocion("Vendas limpias"));
+		paco.getInventario().agregarItem(ReglasDnD.crearPocionSegura("Pocion de curacion (15p)"));
+		paco.getInventario().agregarItem(ReglasDnD.crearPocionSegura("Vendas limpias"));
 		ReglasDnD.recalcularDerivados(paco, 0);
 
-		poblarMundo();
+		prepararNuevaPartida();
 		paginaIntro = 0;
 		estado = EstadoJuego.INTRO;
 	}
 
 	private void entrarAlMapaTrasIntro() {
 		logEventos.clear();
-		agregarLog("¡Bienvenido a la Plaza del Bar «El Dado Cojo»! Habla con los vecinos (E) o pulsa H para ayuda.");
-		agregarLog("Caminos abiertos: Este -> Bosque del Pinar | Sur -> Bodega Subterranea.");
+		agregarLog("¡Bienvenido a la Plaza del Bar «El Dado Cojo»! Pulsa [E] para hablar y [T] en mercaderes.");
+		agregarLog("Rutas: Este -> Bosque del Pinar | Sur -> Bodega Subterranea | Pulsa [H] para ver misiones.");
 		estado = EstadoJuego.JUGANDO;
-	}
-
-	private void agregarLog(String texto) {
-		logEventos.add(texto);
-		while (logEventos.size() > 3) {
-			logEventos.remove(0);
-		}
-	}
-
-	private void agregarTextoFlotante(double x, double y, String texto, Color color) {
-		textosFlotantes.add(new TextoFlotante(x, y, texto, color));
 	}
 
 	private void limpiarTeclasMovimiento() {
@@ -476,7 +350,7 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		if (estado == EstadoJuego.JUGANDO) {
 			actualizarExploracion();
 		} else if (estado == EstadoJuego.COMBATE) {
-			actualizarCombate();
+			combate.actualizar(paco, misiones, this);
 		}
 
 		repaint();
@@ -495,54 +369,73 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 			dy *= 0.7071;
 		}
 
-		// --- TRANSICIONES ENTRE LAS 4 ZONAS (con ajuste seguro de coordenadas) ---
+		// --- TRANSICIONES ENTRE LAS 6 ZONAS ---
 		int filaCentro = (int) ((jugadorY + jugadorTam / 2.0) / TILE);
 		int colCentro = (int) ((jugadorX + jugadorTam / 2.0) / TILE);
+		int z = mundo.zonaActual;
 
-		// Este / Oeste
+		// Salidas ESTE (filas 4-6): 0 -> 1, 1 -> 4, 2 -> 3, 4 -> 5
 		if (jugadorX + dx + jugadorTam >= ANCHO - 4 && filaCentro >= 4 && filaCentro <= 6) {
-			if (zonaActual == 0) {
-				zonaActual = 1;
+			int destino = -1;
+			if (z == 0) destino = 1;
+			else if (z == 1) destino = 4;
+			else if (z == 2) destino = 3;
+			else if (z == 4) destino = 5;
+
+			if (destino != -1) {
+				mundo.zonaActual = destino;
 				jugadorX = 12;
 				jugadorY = Math.max(4 * TILE + 8, Math.min(6 * TILE + 8, jugadorY));
-				agregarLog("Entras en la Zona 2: Bosque del Pinar de Paco.");
-				return;
-			} else if (zonaActual == 1) {
-				zonaActual = 3;
-				jugadorX = 12;
-				jugadorY = Math.max(4 * TILE + 8, Math.min(6 * TILE + 8, jugadorY));
-				agregarLog("Entras en la Zona 4: Claro de la Tortilla Maldita. ¡Aqui aguarda el Jefe!");
-				return;
-			}
-		} else if (jugadorX + dx <= 4 && filaCentro >= 4 && filaCentro <= 6) {
-			if (zonaActual == 1) {
-				zonaActual = 0;
-				jugadorX = ANCHO - jugadorTam - 14;
-				jugadorY = Math.max(4 * TILE + 8, Math.min(6 * TILE + 8, jugadorY));
-				agregarLog("Regresas a la Plaza del Bar «El Dado Cojo».");
-				return;
-			} else if (zonaActual == 3) {
-				zonaActual = 1;
-				jugadorX = ANCHO - jugadorTam - 14;
-				jugadorY = Math.max(4 * TILE + 8, Math.min(6 * TILE + 8, jugadorY));
-				agregarLog("Vuelves al Bosque del Pinar de Paco.");
+				agregarLog("Entras en " + mundo.nombresZonas[destino] + ".");
 				return;
 			}
 		}
 
-		// Sur / Norte (Zona 0 <-> Zona 2)
-		if (zonaActual == 0 && jugadorY + dy + jugadorTam >= MAPA_ALTO - 4 && colCentro >= 8 && colCentro <= 10) {
-			zonaActual = 2;
-			jugadorY = 12;
-			jugadorX = Math.max(8 * TILE + 8, Math.min(10 * TILE + 8, jugadorX));
-			agregarLog("Bajas a la Zona 3: Bodega Subterranea de los Morosos.");
-			return;
-		} else if (zonaActual == 2 && jugadorY + dy <= 4 && colCentro >= 8 && colCentro <= 10) {
-			zonaActual = 0;
-			jugadorY = MAPA_ALTO - jugadorTam - 14;
-			jugadorX = Math.max(8 * TILE + 8, Math.min(10 * TILE + 8, jugadorX));
-			agregarLog("Subes de vuelta a la Plaza del Bar «El Dado Cojo».");
-			return;
+		// Salidas OESTE (filas 4-6): 1 -> 0, 4 -> 1, 3 -> 2, 5 -> 4
+		if (jugadorX + dx <= 4 && filaCentro >= 4 && filaCentro <= 6) {
+			int destino = -1;
+			if (z == 1) destino = 0;
+			else if (z == 4) destino = 1;
+			else if (z == 3) destino = 2;
+			else if (z == 5) destino = 4;
+
+			if (destino != -1) {
+				mundo.zonaActual = destino;
+				jugadorX = ANCHO - jugadorTam - 14;
+				jugadorY = Math.max(4 * TILE + 8, Math.min(6 * TILE + 8, jugadorY));
+				agregarLog("Entras en " + mundo.nombresZonas[destino] + ".");
+				return;
+			}
+		}
+
+		// Salidas SUR (cols 8-10): 0 -> 2, 4 -> 3
+		if (jugadorY + dy + jugadorTam >= MAPA_ALTO - 4 && colCentro >= 8 && colCentro <= 10) {
+			int destino = -1;
+			if (z == 0) destino = 2;
+			else if (z == 4) destino = 3;
+
+			if (destino != -1) {
+				mundo.zonaActual = destino;
+				jugadorY = 12;
+				jugadorX = Math.max(8 * TILE + 8, Math.min(10 * TILE + 8, jugadorX));
+				agregarLog("Entras en " + mundo.nombresZonas[destino] + ".");
+				return;
+			}
+		}
+
+		// Salidas NORTE (cols 8-10): 2 -> 0, 3 -> 4
+		if (jugadorY + dy <= 4 && colCentro >= 8 && colCentro <= 10) {
+			int destino = -1;
+			if (z == 2) destino = 0;
+			else if (z == 3) destino = 4;
+
+			if (destino != -1) {
+				mundo.zonaActual = destino;
+				jugadorY = MAPA_ALTO - jugadorTam - 14;
+				jugadorX = Math.max(8 * TILE + 8, Math.min(10 * TILE + 8, jugadorX));
+				agregarLog("Entras en " + mundo.nombresZonas[destino] + ".");
+				return;
+			}
 		}
 
 		// Colision limpia por ejes
@@ -556,18 +449,17 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 			jugadorY = nuevaY;
 		}
 
-		// Comprobacion pasiva de trampas cercanas (Percepcion SAB y activacion)
 		actualizarTrampas();
 
 		// IA de enemigos y deteccion de combate
-		for (Enemigo2D en : enemigos) {
-			if (en.derrotado || en.zona != zonaActual) continue;
+		for (Enemigo2D en : mundo.enemigos) {
+			if (en.derrotado || en.zona != mundo.zonaActual) continue;
 
 			actualizarIAEnemigo(en);
 
 			double dist = Math.hypot((jugadorX + 16) - (en.x + 18), (jugadorY + 16) - (en.y + 18));
 			if (dist < 32) {
-				iniciarCombate(en);
+				iniciarCombateContra(en);
 				return;
 			}
 		}
@@ -613,36 +505,34 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		double cx = jugadorX + jugadorTam / 2.0;
 		double cy = jugadorY + jugadorTam / 2.0;
 
-		for (EventoMapa2D ev : eventosMapa) {
-			if (ev.zona != zonaActual || ev.resuelto || !ev.tipo.equals("TRAMPA")) continue;
+		for (EventoMapa2D ev : mundo.eventosMapa) {
+			if (ev.zona != mundo.zonaActual || ev.resuelto || !"TRAMPA".equals(ev.tipo)) continue;
 			double tx = ev.col * TILE + TILE / 2.0;
 			double ty = ev.fila * TILE + TILE / 2.0;
 			double dist = Math.hypot(cx - tx, cy - ty);
 
-			// Tirada pasiva de Percepcion (SAB) al acercarse
 			if (!ev.detectado && dist < TILE * 1.65) {
 				int d20 = ReglasDnD.tirarD20();
 				int modSab = paco.getEst().calcularmodsabi();
 				int total = d20 + modSab;
 				ev.detectado = true;
-				tiradaVisual.lanzar(d20, "PERCEPCION (SAB)",
+				lanzarDadoVisual(d20, "PERCEPCION (SAB)",
 						"d20(" + d20 + ") " + ReglasDnD.formatearMod(modSab) + " = " + total + " vs CD " + ev.cd);
 
 				if (d20 == 20 || (d20 != 1 && total >= ev.cd)) {
-					agregarLog("¡OJO! Detectas '" + ev.nombre + "' (" + total + " vs CD " + ev.cd + "). Pulsa E para desactivarla.");
+					agregarLog("¡OJO! Detectas '" + ev.nombre + "' (" + total + " vs CD " + ev.cd + "). Pulsa [E] para desactivar.");
 					agregarTextoFlotante(tx - 30, HUD_ALTO + ty - 20, "¡TRAMPA DETECTADA!", new Color(255, 225, 90));
 				} else {
-					agregarLog("Notas algo raro en el suelo, pero no distingues que es...");
+					agregarLog("Notas algo sospechoso en el suelo, pero no distingues que es...");
 				}
 			}
 
-			// Si la pisa sin haberla resuelto -> Salvacion de Destreza
 			if (dist < 22) {
 				ev.resuelto = true;
 				int d20 = ReglasDnD.tirarD20();
 				int modDes = paco.getEst().calcularmoddest();
 				int total = d20 + modDes;
-				tiradaVisual.lanzar(d20, "SALVACION TRAMPA (DES)",
+				lanzarDadoVisual(d20, "SALVACION TRAMPA (DES)",
 						"d20(" + d20 + ") " + ReglasDnD.formatearMod(modDes) + " = " + total + " vs CD " + ev.cd);
 
 				if (d20 == 20 || (d20 != 1 && total >= ev.cd)) {
@@ -651,8 +541,8 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 				} else {
 					int dano = 3;
 					paco.setVida(Math.max(1, paco.getVida() - dano));
-					shakeFrames = 10;
-					agregarLog("¡CLANG! Cae en '" + ev.nombre + "' (" + total + " vs CD " + ev.cd + "). -" + dano + " PV.");
+					activarShake(10);
+					agregarLog("¡CLANG! Caes en '" + ev.nombre + "' (" + total + " vs CD " + ev.cd + "). -" + dano + " PV.");
 					agregarTextoFlotante(jugadorX, HUD_ALTO + jugadorY - 12, "-" + dano + " PV", new Color(255, 95, 95));
 				}
 			}
@@ -670,7 +560,7 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 			return true;
 		}
 
-		int[][] mapa = mapas[zonaActual];
+		int[][] mapa = mundo.mapas[mundo.zonaActual];
 		int[] cols = { izq / TILE, der / TILE };
 		int[] filas = { arr / TILE, aba / TILE };
 
@@ -678,7 +568,7 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 			for (int c : cols) {
 				if (f < 0 || f >= FILAS || c < 0 || c >= COLS) return true;
 				int tile = mapa[f][c];
-				if (tile == ARBOL || tile == ROCA || tile == AGUA) {
+				if (tile == GestorMundo.ARBOL || tile == GestorMundo.ROCA || tile == GestorMundo.AGUA) {
 					return true;
 				}
 			}
@@ -689,20 +579,21 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 	private void interactuarEnMapa() {
 		double cx = jugadorX + jugadorTam / 2.0;
 		double cy = jugadorY + jugadorTam / 2.0;
+		int z = mundo.zonaActual;
 
 		// 1. NPCs cercanos
-		for (Npc2D npc : npcs) {
-			if (npc.zona != zonaActual) continue;
+		for (Npc2D npc : mundo.npcs) {
+			if (npc.zona != z) continue;
 			double dist = Math.hypot(cx - (npc.col * TILE + TILE / 2.0), cy - (npc.fila * TILE + TILE / 2.0));
 			if (dist < TILE * 1.45) {
-				interactuarConNPC(npc);
+				misiones.interactuarConNPC(npc, paco, mundo, this);
 				return;
 			}
 		}
 
-		// 2. Puertas cerradas o trampas detectadas cercanas
-		for (EventoMapa2D ev : eventosMapa) {
-			if (ev.zona != zonaActual || ev.resuelto || !ev.detectado) continue;
+		// 2. Puertas, trampas detectadas o carteles cercanos
+		for (EventoMapa2D ev : mundo.eventosMapa) {
+			if (ev.zona != z || ev.resuelto || !ev.detectado) continue;
 			double dist = Math.hypot(cx - (ev.col * TILE + TILE / 2.0), cy - (ev.fila * TILE + TILE / 2.0));
 			if (dist < TILE * 1.55) {
 				resolverEventoMapa(ev);
@@ -711,30 +602,33 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		}
 
 		// 3. Cofres cercanos
-		for (Cofre2D cofre : cofres) {
-			if (cofre.zona != zonaActual || cofre.abierto) continue;
+		for (Cofre2D cofre : mundo.cofres) {
+			if (cofre.zona != z || cofre.abierto) continue;
 			double dist = Math.hypot(cx - (cofre.col * TILE + TILE / 2.0), cy - (cofre.fila * TILE + TILE / 2.0));
 			if (dist < TILE * 1.35) {
 				Item botin = cofre.obtenerBotin();
 				if (botin == null) {
 					cofre.abierto = true;
-					agregarLog("El cofre '" + cofre.nombre + "' solo tenia pelusa y un recibo caducado.");
+					misiones.oroJugador += cofre.oroExtra;
+					agregarLog("El cofre '" + cofre.nombre + "' tenia +" + cofre.oroExtra + " monedas de oro.");
 					return;
 				}
-				boolean guardado = paco.getInventario().agregarItem(botin);
-				if (guardado) {
+				if (paco.getInventario().agregarItem(botin)) {
 					cofre.abierto = true;
-					if (cofre.contieneTupperMision && misionTupperEstado < 2) {
-						misionTupperEstado = 2;
-						agregarLog("¡Recuperas el Tupper de Tortilla de Manolo y [" + botin.getRareza() + "] " + botin.getNombre() + "!");
+					misiones.oroJugador += cofre.oroExtra;
+					String oroTxt = cofre.oroExtra > 0 ? " y +" + cofre.oroExtra + " oro" : "";
+					if (cofre.contieneTupperMision && misiones.misionTupperEstado < 2) {
+						misiones.misionTupperEstado = 2;
+						agregarLog("¡Recuperas el Tupper de Tortilla de Manolo, [" + botin.getRareza() + "] "
+								+ botin.getNombre() + oroTxt + "!");
 					} else {
 						String extra = cofre.esMeme ? " ¡ITEM LEGENDARIO MEME!" : "";
 						agregarLog("Abres " + cofre.nombre + " -> Obtienes [" + botin.getRareza() + "] "
-								+ botin.getNombre() + "!" + extra);
+								+ botin.getNombre() + oroTxt + "!" + extra);
 					}
 					agregarTextoFlotante(cofre.col * TILE, HUD_ALTO + cofre.fila * TILE, "+BOTIN", ReglasDnD.colorPorRareza(botin.getRareza()));
 				} else {
-					agregarLog("¡Mochila llena o demasiado peso! Abre el inventario (I) y haz hueco.");
+					agregarLog("¡Mochila llena o demasiado peso! Abre el inventario [I] o vende en tienda [T].");
 				}
 				return;
 			}
@@ -745,21 +639,21 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		int filaJugador = (int) (cy / TILE);
 		for (int f = Math.max(0, filaJugador - 1); f <= Math.min(FILAS - 1, filaJugador + 1); f++) {
 			for (int c = Math.max(0, colJugador - 1); c <= Math.min(COLS - 1, colJugador + 1); c++) {
-				if (mapas[zonaActual][f][c] == HOGUERA) {
+				if (mundo.mapas[z][f][c] == GestorMundo.HOGUERA) {
 					int curado = paco.getVida_total() - paco.getVida();
 					paco.setVida(paco.getVida_total());
-					agregarLog("Descansas junto al fuego con unas buenas tapas. ¡Vida al maximo ("
-							+ paco.getVida() + "/" + paco.getVida_total() + ")!");
+					agregarLog("Descansas junto a la hoguera con unas tapas. ¡Salud restaurada ("
+							+ paco.getVida() + "/" + paco.getVida_total() + " PV)!");
 					if (curado > 0) {
 						agregarTextoFlotante(jugadorX, HUD_ALTO + jugadorY - 12, "+" + curado + " PV", new Color(95, 245, 130));
 					}
 					return;
 				}
-				if (mapas[zonaActual][f][c] == MONOLITO) {
-					if (zonaActual == 0) {
-						agregarLog("TABLON DEL BARRIO: 1) Se busca tupper en Bodega Sur. 2) Se gratifica limpieza de cobradores.");
+				if (mundo.mapas[z][f][c] == GestorMundo.MONOLITO) {
+					if (z == 0) {
+						agregarLog("TABLON DEL BARRIO: 1) Se busca tupper en Bodega Sur. 2) Se pagan recompensas por limpiar cobradores y minijefes.");
 					} else {
-						resolverMonolito();
+						misiones.resolverMonolito(z, paco, this);
 					}
 					return;
 				}
@@ -767,11 +661,11 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		}
 
 		// 5. Enemigo cercano con E
-		for (Enemigo2D en : enemigos) {
-			if (en.derrotado || en.zona != zonaActual) continue;
+		for (Enemigo2D en : mundo.enemigos) {
+			if (en.derrotado || en.zona != z) continue;
 			double dist = Math.hypot(cx - (en.x + 18), cy - (en.y + 18));
 			if (dist < TILE * 1.5) {
-				iniciarCombate(en);
+				iniciarCombateContra(en);
 				return;
 			}
 		}
@@ -779,74 +673,34 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		agregarLog("Miras alrededor con cara de Paco... No hay nada con lo que interactuar aqui.");
 	}
 
-	private void interactuarConNPC(Npc2D npc) {
-		if (npc.id.equals("manolo")) {
-			if (misionTupperEstado == 0) {
-				misionTupperEstado = 1;
-				agregarLog("Manolo: «¡Paco! Unos morosos bajaron mi tupper de tortilla a la Bodega (Sur). ¡Traemelo!»");
-			} else if (misionTupperEstado == 1) {
-				agregarLog("Manolo: «La Bodega esta bajando al Sur de la plaza. ¡Cuidado con las ratas del jamon!»");
-			} else if (misionTupperEstado == 2) {
-				Item recompensa = Item.crearPocion("Pocion de curacion (30p)");
-				if (paco.getInventario().agregarItem(recompensa)) {
-					misionTupperEstado = 3;
-					ganarExperiencia(45);
-					agregarLog("Manolo: «¡Mi tortilla con cebolla! Toma +45 XP y una " + recompensa.getNombre() + ".»");
-				} else {
-					agregarLog("Manolo: «¡Lo tienes! Haz un hueco en tu mochila (I) para darte tu recompensa.»");
-				}
-			} else {
-				agregarLog("Manolo: «Esta barra siempre tendra un taburete reservado para ti, Paco.»");
-			}
-		} else if (npc.id.equals("angustias")) {
-			if (misionVecinaEstado == 0) {
-				misionVecinaEstado = 1;
-				agregarLog("Doña Angustias: «¡Ay Paco! Derrota al menos a 3 bichos o cobradores y te doy una reliquia.»");
-			} else if (misionVecinaEstado == 1) {
-				if (enemigosDerrotados >= 3) {
-					Item premio = Item.crearArma("Espada rara");
-					if (paco.getInventario().agregarItem(premio)) {
-						misionVecinaEstado = 2;
-						ganarExperiencia(50);
-						paco.setVida(paco.getVida_total());
-						agregarLog("Doña Angustias: «¡Que hombre! Toma +50 XP, salud completa y una " + premio.getNombre() + ".»");
-					} else {
-						agregarLog("Doña Angustias: «¡Ya venciste a 3! Haz hueco en la mochila (I) para tu premio.»");
-					}
-				} else {
-					agregarLog("Doña Angustias: «Llevas " + enemigosDerrotados + "/3 enemigos derrotados. ¡Sigue asi!»");
-				}
-			} else {
-				agregarLog("Doña Angustias: «En la proxima junta de vecinos te voto a ti de presidente, Paco.»");
-			}
-		} else if (npc.id.equals("fray")) {
-			if (ermitanoBendecido) {
-				agregarLog("Fray Choricero: «Don Dragon te espera al Este. ¡Que el d20 te acompañe!»");
+	private void abrirTiendaCercana() {
+		double cx = jugadorX + jugadorTam / 2.0;
+		double cy = jugadorY + jugadorTam / 2.0;
+
+		for (Npc2D npc : mundo.npcs) {
+			if (npc.zona != mundo.zonaActual || !npc.esMercader) continue;
+			double dist = Math.hypot(cx - (npc.col * TILE + TILE / 2.0), cy - (npc.fila * TILE + TILE / 2.0));
+			if (dist < TILE * 1.65) {
+				limpiarTeclasMovimiento();
+				mercaderActual = npc;
+				catalogoTiendaActivo = "chispas".equals(npc.id) ? mundo.catalogoMinas : mundo.catalogoTaberna;
+				tiendaModoVender = false;
+				cursorTiendaCompra = 0;
+				cursorTiendaVenta = 0;
+				mensajeTienda = "Bienvenido al puesto de " + npc.nombre + " (Oro: " + misiones.oroJugador + " monedas)";
+				estado = EstadoJuego.TIENDA;
 				return;
 			}
-			int d20 = ReglasDnD.tirarD20();
-			int modCar = paco.getEst().calcularmodcari();
-			int total = d20 + modCar;
-			tiradaVisual.lanzar(d20, "PERSUASION (CAR)",
-					"d20(" + d20 + ") " + ReglasDnD.formatearMod(modCar) + " = " + total + " vs CD 11");
-
-			if (d20 == 20 || (d20 != 1 && total >= 11)) {
-				Item regalo = Item.crearPocion("Fuego alquimico");
-				if (paco.getInventario().agregarItem(regalo)) {
-					ermitanoBendecido = true;
-					ganarExperiencia(25);
-					agregarLog("Fray Choricero (" + total + " vs CD 11): «¡Me caes bien! Toma +25 XP y " + regalo.getNombre() + ".»");
-				} else {
-					agregarLog("Fray Choricero iba a darte un frasco, pero llevas la mochila llena.");
-				}
-			} else {
-				agregarLog("Fray Choricero (" + total + " vs CD 11): «Hoy no estoy para charlas, vuelve luego.»");
-			}
 		}
+		agregarLog("No hay ningun mercader cerca. Habla con Manolo (Plaza) o Chispas (Minas) y pulsa [T].");
 	}
 
 	private void resolverEventoMapa(EventoMapa2D ev) {
-		if (ev.tipo.equals("PUERTA")) {
+		if ("CARTEL".equals(ev.tipo)) {
+			agregarLog(ev.nombre + ": «" + ev.textoLore + "»");
+			return;
+		}
+		if ("PUERTA".equals(ev.tipo)) {
 			int modDes = paco.getEst().calcularmoddest();
 			int modFue = paco.getEst().calcularmodfuerz();
 			boolean usaFue = modFue > modDes;
@@ -855,23 +709,23 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 			int d20 = ReglasDnD.tirarD20();
 			int total = d20 + mod;
 
-			tiradaVisual.lanzar(d20, "ABRIR PUERTA (" + statNombre + ")",
+			lanzarDadoVisual(d20, "ABRIR PUERTA (" + statNombre + ")",
 					"d20(" + d20 + ") " + ReglasDnD.formatearMod(mod) + " = " + total + " vs CD " + ev.cd);
 
 			if (d20 == 20 || (d20 != 1 && total >= ev.cd)) {
 				ev.resuelto = true;
-				mapas[ev.zona][ev.fila][ev.col] = CAMINO;
-				ganarExperiencia(20);
-				agregarLog("¡EXITO (" + total + " vs CD " + ev.cd + ")! Abres la " + ev.nombre + " (+20 XP).");
+				mundo.mapas[ev.zona][ev.fila][ev.col] = GestorMundo.CAMINO;
+				ganarExperiencia(25);
+				agregarLog("¡EXITO (" + total + " vs CD " + ev.cd + ")! Abres '" + ev.nombre + "' (+25 XP).");
 				agregarTextoFlotante(ev.col * TILE, HUD_ALTO + ev.fila * TILE, "¡ABIERTA!", new Color(115, 245, 165));
 			} else {
-				agregarLog("No cede (" + total + " vs CD " + ev.cd + "). Puedes volver a intentarlo con E.");
+				agregarLog("No cede (" + total + " vs CD " + ev.cd + "). Puedes volver a intentarlo con [E].");
 			}
-		} else if (ev.tipo.equals("TRAMPA")) {
+		} else if ("TRAMPA".equals(ev.tipo)) {
 			int d20 = ReglasDnD.tirarD20();
 			int modDes = paco.getEst().calcularmoddest();
 			int total = d20 + modDes;
-			tiradaVisual.lanzar(d20, "DESACTIVAR (DES)",
+			lanzarDadoVisual(d20, "DESACTIVAR (DES)",
 					"d20(" + d20 + ") " + ReglasDnD.formatearMod(modDes) + " = " + total + " vs CD " + ev.cd);
 
 			ev.resuelto = true;
@@ -882,348 +736,18 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 			} else {
 				int dano = 2;
 				paco.setVida(Math.max(1, paco.getVida() - dano));
-				shakeFrames = 8;
+				activarShake(8);
 				agregarLog("¡Se dispara al manipularla (" + total + " vs CD " + ev.cd + ")! -" + dano + " PV.");
 				agregarTextoFlotante(jugadorX, HUD_ALTO + jugadorY - 12, "-" + dano + " PV", new Color(255, 95, 95));
 			}
 		}
 	}
 
-	private void resolverMonolito() {
-		if (monolitoResuelto) {
-			agregarLog("El Monolito del Refranero ya te dio su bendicion.");
-			return;
-		}
-		int d20 = ReglasDnD.tirarD20();
-		int modSab = paco.getEst().calcularmodsabi();
-		int total = d20 + modSab;
-		tiradaVisual.lanzar(d20, "PRUEBA DE SABIDURIA",
-				"d20(" + d20 + ") " + ReglasDnD.formatearMod(modSab) + " = " + total + " vs CD 12");
-
-		if (d20 == 20 || (d20 != 1 && total >= 12)) {
-			monolitoResuelto = true;
-			Item premio = Item.crearPocion("Elixir mixto (Vida y Defensa)");
-			if (paco.getInventario().agregarItem(premio)) {
-				ganarExperiencia(25);
-				agregarLog("¡EXITO (" + total + " vs CD 12)! Descifras el monolito -> +25 XP y " + premio.getNombre());
-			} else {
-				agregarLog("Descifras el monolito, pero llevas la mochila llena. ¡Haz espacio!");
-				monolitoResuelto = false;
-			}
-		} else if (d20 == 1) {
-			int dano = 2;
-			paco.setVida(Math.max(1, paco.getVida() - dano));
-			agregarLog("¡PIFIA (1)! Te das un coscorron leyendo las runas al reves. -" + dano + " PV.");
-		} else {
-			agregarLog("Fallas la prueba (" + total + " vs CD 12). Las runas parecen receta de medico.");
-		}
-	}
-
-	private void ganarExperiencia(int xp) {
-		xpActual += xp;
-		while (xpActual >= xpSiguienteNivel) {
-			xpActual -= xpSiguienteNivel;
-			paco.setNivel(paco.getNivel() + 1);
-			xpSiguienteNivel = (int) (xpSiguienteNivel * 1.5);
-			ReglasDnD.recalcularDerivados(paco, 0);
-			paco.setVida(paco.getVida_total());
-			agregarLog("¡SUBES A NIVEL " + paco.getNivel() + "! Vida max: " + paco.getVida_total()
-					+ " (d" + paco.getClase().getDadoDeVida() + " + CON). ¡Salud restaurada!");
-			agregarTextoFlotante(jugadorX, HUD_ALTO + jugadorY - 24, "¡NIVEL " + paco.getNivel() + "!", new Color(255, 220, 75));
-		}
-	}
-
-	// =========================================================================
-	// SISTEMA DE COMBATE D&D POR TURNOS
-	// =========================================================================
-
-	private void iniciarCombate(Enemigo2D enemigo) {
+	private void iniciarCombateContra(Enemigo2D enemigo) {
 		limpiarTeclasMovimiento();
-		this.enemigoActual = enemigo;
-		this.opcionCombate = 0;
-		this.cooldownTecnica = 0;
-		this.turnoCombate = 1;
-		this.bonoDefensaCombate = 0;
-		ReglasDnD.calcularCASegura(paco, 0);
-
-		int d20Paco = ReglasDnD.tirarD20();
-		int iniPaco = d20Paco + paco.getEst().calcularmoddest();
-		int d20En = ReglasDnD.tirarD20();
-		int iniEn = d20En + enemigo.modIniciativa;
-
-		tiradaVisual.lanzar(d20Paco, "INICIATIVA",
-				"Paco: " + d20Paco + ReglasDnD.formatearMod(paco.getEst().calcularmoddest()) + "=" + iniPaco
-				+ " vs " + iniEn);
-
-		turnoJugador = (iniPaco >= iniEn);
-		esperaTurnoEnemigo = turnoJugador ? 0 : 48;
-
-		mensajeCombatePrincipal = enemigo.fraseEntrada;
-		if (turnoJugador) {
-			mensajeCombateSecundario = "¡Ganas iniciativa (" + iniPaco + " vs " + iniEn + ")! Elige tu accion.";
-		} else {
-			mensajeCombateSecundario = "¡" + enemigo.nombre + " madruga mas (" + iniEn + " vs " + iniPaco + ") y ataca primero!";
-		}
-
+		combate.iniciarCombate(enemigo, paco, this);
 		agregarLog("¡COMBATE contra " + enemigo.nombre + " (CA " + enemigo.ca + ", " + enemigo.vida + " PV)!");
 		estado = EstadoJuego.COMBATE;
-	}
-
-	private void actualizarCombate() {
-		if (!turnoJugador && enemigoActual != null && enemigoActual.vida > 0) {
-			if (esperaTurnoEnemigo > 0) {
-				esperaTurnoEnemigo--;
-			} else {
-				ejecutarTurnoEnemigo();
-			}
-		}
-	}
-
-	private void ejecutarAccionCombate(int opcion) {
-		if (!turnoJugador || enemigoActual == null) return;
-
-		if (opcion == 0) {
-			atacarEnemigo(false);
-		} else if (opcion == 1) {
-			if (cooldownTecnica > 0) {
-				mensajeCombateSecundario = "Tecnica en enfriamiento (" + cooldownTecnica + " turno/s). Usa otra accion.";
-				return;
-			}
-			ejecutarTecnicaClase();
-		} else if (opcion == 2) {
-			estadoPrevioModal = EstadoJuego.COMBATE;
-			cursorInventario = 0;
-			mensajeInventario = "COMBATE -> ENTER: Beber/Arrojar pocion o equipar | ESC: Volver";
-			estado = EstadoJuego.INVENTARIO;
-		} else if (opcion == 3) {
-			intentarHuir();
-		}
-	}
-
-	private void atacarEnemigo(boolean ataquePoderoso) {
-		int d20 = ReglasDnD.tirarD20();
-		int mod = ReglasDnD.obtenerModAtaque(paco);
-		int comp = ReglasDnD.bonificadorCompetencia(paco.getNivel());
-		Item arma = paco.getArma_equipada();
-		int bonusArma = (arma != null && arma.getBonustohit() != null) ? arma.getBonustohit() : 0;
-		int penalizacion = ataquePoderoso ? -2 : 0;
-		int totalAtaque = d20 + mod + comp + bonusArma + penalizacion;
-
-		String nombreArma = (arma != null) ? arma.getNombre() : "Puño castizo";
-		String statTag = ReglasDnD.nombreAtributoPrincipal(paco);
-		tiradaVisual.lanzar(d20, ataquePoderoso ? "MANDOBLE CASTIZO" : "ATAQUE (" + statTag + ")",
-				"d20(" + d20 + ") " + ReglasDnD.formatearMod(mod) + " +" + comp + (penalizacion != 0 ? " -2" : "")
-				+ " = " + totalAtaque + " vs CA " + enemigoActual.ca);
-
-		if (d20 == 1) {
-			int autohit = 1;
-			paco.setVida(Math.max(1, paco.getVida() - autohit));
-			shakeFrames = 8;
-			agregarTextoFlotante(200, HUD_ALTO + 185, "-1 (PIFIA)", new Color(255, 95, 95));
-			mensajeCombatePrincipal = "¡PIFIA NATURAL (1)! Al blandir " + nombreArma + " te pisas los cordones.";
-			mensajeCombateSecundario = "Fallaste de forma gloriosa y te haces " + autohit + " de daño moral.";
-			pasarTurnoAEnemigo();
-			return;
-		}
-
-		boolean acierta = (d20 == 20) || (totalAtaque >= enemigoActual.ca);
-		if (acierta) {
-			int baseArma = (arma != null && arma.getDaño() != null && arma.getDaño() > 0) ? arma.getDaño() : 2;
-			int dadoExtra = ReglasDnD.tirarDado(6) + (ataquePoderoso ? ReglasDnD.tirarDado(6) : 0);
-			int dano = Math.max(1, baseArma + dadoExtra + mod);
-
-			if (d20 == 20) {
-				dano *= 2;
-				shakeFrames = 14;
-				agregarTextoFlotante(690, HUD_ALTO + 145, "-" + dano + " ¡CRITICO!", new Color(255, 215, 65));
-				mensajeCombatePrincipal = "¡CRITICO NATURAL (20)! ¡ZASCAA con " + nombreArma + " por " + dano + " de daño!";
-			} else {
-				shakeFrames = 6;
-				agregarTextoFlotante(700, HUD_ALTO + 145, "-" + dano + " PV", new Color(255, 130, 95));
-				mensajeCombatePrincipal = "¡Impacto (" + totalAtaque + " vs CA " + enemigoActual.ca + ") con "
-						+ nombreArma + " -> " + dano + " de daño!";
-			}
-			aplicarDanoAEnemigo(dano);
-		} else {
-			agregarTextoFlotante(700, HUD_ALTO + 145, "¡FALLO!", new Color(185, 200, 220));
-			mensajeCombatePrincipal = "Fallas el golpe (" + totalAtaque + " vs CA " + enemigoActual.ca + ").";
-			mensajeCombateSecundario = enemigoActual.nombre + " se rie con sorna.";
-			pasarTurnoAEnemigo();
-		}
-	}
-
-	private void ejecutarTecnicaClase() {
-		cooldownTecnica = 2;
-		if (ReglasDnD.esLanzadorDeConjuros(paco.getClase())) {
-			int d20 = ReglasDnD.tirarD20();
-			int mod = ReglasDnD.obtenerModAtaque(paco);
-			int comp = ReglasDnD.bonificadorCompetencia(paco.getNivel());
-			int total = d20 + mod + comp;
-			tiradaVisual.lanzar(d20, "CONJURO DE PACO",
-					"d20(" + d20 + ") " + ReglasDnD.formatearMod(mod) + " +" + comp + " = " + total + " vs CA " + enemigoActual.ca);
-
-			if (d20 == 1) {
-				mensajeCombatePrincipal = "¡PIFIA (1)! En vez de bola de fuego invocas una nube de humo de churros.";
-				mensajeCombateSecundario = "Huele de maravilla, pero no hace daño.";
-				pasarTurnoAEnemigo();
-			} else if (d20 == 20 || total >= enemigoActual.ca) {
-				int dano = ReglasDnD.tirarDado(8) + ReglasDnD.tirarDado(8) + Math.max(1, mod);
-				if (d20 == 20) dano *= 2;
-				shakeFrames = 12;
-				agregarTextoFlotante(690, HUD_ALTO + 145, "-" + dano + " ARC", new Color(195, 130, 255));
-				mensajeCombatePrincipal = (d20 == 20 ? "¡CRITICO ARCANO (20)! " : "¡Conjuro exitoso! ")
-						+ "'Rayo de la Siesta' inflige " + dano + " de daño.";
-				aplicarDanoAEnemigo(dano);
-			} else {
-				agregarTextoFlotante(700, HUD_ALTO + 145, "¡FALLO!", new Color(185, 200, 220));
-				mensajeCombatePrincipal = "El conjuro roza la oreja del enemigo (" + total + " vs CA " + enemigoActual.ca + ").";
-				mensajeCombateSecundario = "La magia hoy anda vaga.";
-				pasarTurnoAEnemigo();
-			}
-		} else {
-			atacarEnemigo(true);
-		}
-	}
-
-	private void intentarHuir() {
-		int d20 = ReglasDnD.tirarD20();
-		int modDes = paco.getEst().calcularmoddest();
-		int total = d20 + modDes;
-		tiradaVisual.lanzar(d20, "PRUEBA DE HUIDA (DES)",
-				"d20(" + d20 + ") " + ReglasDnD.formatearMod(modDes) + " = " + total + " vs CD 12");
-
-		if (d20 == 20 || (d20 != 1 && total >= 12)) {
-			agregarLog("¡Huyes por patas (" + total + " vs CD 12)! Mejor vivir para almorzar otro dia.");
-			jugadorX = Math.max(TILE, jugadorX - TILE);
-			bonoDefensaCombate = 0;
-			ReglasDnD.calcularCASegura(paco, 0);
-			enemigoActual = null;
-			estado = EstadoJuego.JUGANDO;
-		} else {
-			mensajeCombatePrincipal = (d20 == 1 ? "¡PIFIA (1)! " : "No consigues escapar (" + total + " vs CD 12). ")
-					+ "Te enredas con la capa.";
-			mensajeCombateSecundario = enemigoActual.nombre + " aprovecha para atacar.";
-			pasarTurnoAEnemigo();
-		}
-	}
-
-	private void aplicarDanoAEnemigo(int dano) {
-		enemigoActual.vida = Math.max(0, enemigoActual.vida - dano);
-		if (enemigoActual.vida <= 0) {
-			victoriaEnCombate();
-		} else {
-			mensajeCombateSecundario = enemigoActual.nombre + " aguanta con " + enemigoActual.vida + "/" + enemigoActual.vidaMax + " PV.";
-			pasarTurnoAEnemigo();
-		}
-	}
-
-	private void pasarTurnoAEnemigo() {
-		turnoJugador = false;
-		esperaTurnoEnemigo = 52;
-	}
-
-	private void ejecutarTurnoEnemigo() {
-		if (enemigoActual == null || enemigoActual.vida <= 0) return;
-
-		int caPaco = ReglasDnD.calcularCASegura(paco, bonoDefensaCombate);
-
-		if (turnoCombate % 3 == 0) {
-			int d20 = ReglasDnD.tirarD20();
-			int modSalv = enemigoActual.statSalvacion.equals("SAB")
-					? paco.getEst().calcularmodsabi()
-					: paco.getEst().calcularmodconsti();
-			int total = d20 + modSalv;
-			int danoBase = ReglasDnD.tirarDado(enemigoActual.dadoDano) + enemigoActual.bonoDano;
-
-			tiradaVisual.lanzar(d20, "SALVACION (" + enemigoActual.statSalvacion + ")",
-					"d20(" + d20 + ") " + ReglasDnD.formatearMod(modSalv) + " = " + total + " vs CD " + enemigoActual.cdSalvacion);
-
-			if (d20 == 20 || (d20 != 1 && total >= enemigoActual.cdSalvacion)) {
-				int danoReducido = Math.max(1, danoBase / 2);
-				paco.setVida(Math.max(0, paco.getVida() - danoReducido));
-				agregarTextoFlotante(200, HUD_ALTO + 185, "-" + danoReducido + " (SALV)", new Color(255, 200, 95));
-				mensajeCombatePrincipal = enemigoActual.nombre + " usa '" + enemigoActual.ataqueEspecialNombre + "'.";
-				mensajeCombateSecundario = "¡Salvacion superada (" + total + ")! Solo recibes " + danoReducido + " de daño.";
-			} else {
-				int danoFinal = (d20 == 1) ? danoBase + 3 : danoBase;
-				paco.setVida(Math.max(0, paco.getVida() - danoFinal));
-				shakeFrames = 12;
-				agregarTextoFlotante(200, HUD_ALTO + 185, "-" + danoFinal + " PV", new Color(255, 85, 85));
-				mensajeCombatePrincipal = enemigoActual.nombre + " desata '" + enemigoActual.ataqueEspecialNombre + "'!";
-				mensajeCombateSecundario = (d20 == 1 ? "¡PIFIA en salvacion! " : "Fallas la salvacion (" + total + "). ")
-						+ "Recibes " + danoFinal + " de daño.";
-			}
-		} else {
-			int d20 = ReglasDnD.tirarD20();
-			int totalAtaque = d20 + enemigoActual.bonoAtaque;
-			tiradaVisual.lanzar(d20, "ATAQUE ENEMIGO",
-					"d20(" + d20 + ") +" + enemigoActual.bonoAtaque + " = " + totalAtaque + " vs tu CA " + caPaco);
-
-			if (d20 == 1) {
-				agregarTextoFlotante(700, HUD_ALTO + 145, "¡PIFIA!", new Color(115, 245, 165));
-				mensajeCombatePrincipal = "¡" + enemigoActual.nombre + " saca PIFIA (1) y tropieza solo!";
-				mensajeCombateSecundario = "Te libras por los pelos. ¡Tu turno!";
-			} else if (d20 == 20 || totalAtaque >= caPaco) {
-				int dano = Math.max(1, ReglasDnD.tirarDado(enemigoActual.dadoDano) + enemigoActual.bonoDano);
-				if (d20 == 20) {
-					dano *= 2;
-					shakeFrames = 14;
-					mensajeCombatePrincipal = "¡CRITICO ENEMIGO (20)! " + enemigoActual.nombre + " te suelta un golpetazo de " + dano + "!";
-				} else {
-					shakeFrames = 7;
-					mensajeCombatePrincipal = enemigoActual.nombre + " acierta (" + totalAtaque + " vs CA " + caPaco + ") por " + dano + " de daño.";
-				}
-				paco.setVida(Math.max(0, paco.getVida() - dano));
-				agregarTextoFlotante(200, HUD_ALTO + 185, "-" + dano + " PV", new Color(255, 85, 85));
-				mensajeCombateSecundario = "Te quedan " + paco.getVida() + "/" + paco.getVida_total() + " PV.";
-			} else {
-				agregarTextoFlotante(200, HUD_ALTO + 185, "¡BLOQUEO CA " + caPaco + "!", new Color(115, 205, 255));
-				mensajeCombatePrincipal = "¡Bloqueado! " + enemigoActual.nombre + " saca " + totalAtaque + " contra tu CA " + caPaco + ".";
-				mensajeCombateSecundario = "¡Tu turno, Paco!";
-			}
-		}
-
-		if (paco.getVida() <= 0) {
-			bonoDefensaCombate = 0;
-			estado = EstadoJuego.GAME_OVER;
-			return;
-		}
-
-		turnoCombate++;
-		if (cooldownTecnica > 0) cooldownTecnica--;
-		turnoJugador = true;
-	}
-
-	private void victoriaEnCombate() {
-		enemigoActual.derrotado = true;
-		enemigosDerrotados++;
-		int xpGanada = enemigoActual.xpRecompensa;
-		bonoDefensaCombate = 0;
-		ReglasDnD.calcularCASegura(paco, 0);
-
-		Item botin = enemigoActual.esJefe
-				? ReglasDnD.crearObjetoMemeAleatorio()
-				: Item.obtenerItemAleatorio(enemigoActual.rarezaDrop);
-
-		String textoBotin = "";
-		if (botin != null) {
-			if (paco.getInventario().agregarItem(botin)) {
-				textoBotin = " Botin: " + botin.getNombre() + " [" + botin.getRareza() + "].";
-			} else {
-				textoBotin = " Solto " + botin.getNombre() + ", pero tu mochila esta llena.";
-			}
-		}
-
-		agregarLog("¡Has vencido a " + enemigoActual.nombre + "! +" + xpGanada + " XP." + textoBotin);
-		ganarExperiencia(xpGanada);
-
-		boolean eraJefe = enemigoActual.esJefe;
-		enemigoActual = null;
-		if (eraJefe) {
-			estado = EstadoJuego.VICTORIA;
-		} else {
-			estado = EstadoJuego.JUGANDO;
-		}
 	}
 
 	// =========================================================================
@@ -1233,7 +757,7 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 	private void usarOEquiparSeleccionado() {
 		List<Item> items = paco.getInventario().getItems();
 		if (items.isEmpty() || cursorInventario < 0 || cursorInventario >= items.size()) {
-			mensajeInventario = "Tu mochila suena a eco. Abre cofres con E en el mapa.";
+			mensajeInventario = "Tu mochila suena a eco. Abre cofres con [E] o compra en tiendas con [T].";
 			return;
 		}
 
@@ -1242,19 +766,19 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 
 		if (sel.getTipo() == TipoItem.ARMA) {
 			paco.setArma_equipada(sel);
-			ReglasDnD.calcularCASegura(paco, bonoDefensaCombate);
-			mensajeInventario = "Equipas el arma: " + sel.getNombre() + " (Dano +" + sel.getDaño() + ").";
+			ReglasDnD.calcularCASegura(paco, combate.bonoDefensaCombate);
+			mensajeInventario = "Equipas el arma: " + sel.getNombre() + " (Daño +" + sel.getDaño() + ").";
 		} else if (sel.getTipo() == TipoItem.ARMADURA) {
 			if (sel.getTipoarm() == TipoArmadura.ESCUDO) {
 				paco.setEscudo_equipado(sel);
-				ReglasDnD.calcularCASegura(paco, bonoDefensaCombate);
+				ReglasDnD.calcularCASegura(paco, combate.bonoDefensaCombate);
 				mensajeInventario = "Equipas el escudo: " + sel.getNombre() + ". Nueva CA: " + paco.getArmor() + ".";
 			} else {
 				paco.setArmadura_equipada(sel);
 				if (sel.getTipoarm() != null) {
 					paco.setTipoarmadura(sel.getTipoarm());
 				}
-				ReglasDnD.calcularCASegura(paco, bonoDefensaCombate);
+				ReglasDnD.calcularCASegura(paco, combate.bonoDefensaCombate);
 				mensajeInventario = "Te enfundas: " + sel.getNombre() + ". Nueva CA: " + paco.getArmor() + ".";
 			}
 		} else if (sel.getTipo() == TipoItem.LIBRO) {
@@ -1267,15 +791,15 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 			int defExtra = sel.getDefensa() != null ? sel.getDefensa() : 0;
 
 			if (danoArrojadizo > 0 && cura == 0 && defExtra == 0) {
-				if (estadoPrevioModal == EstadoJuego.COMBATE && enemigoActual != null) {
+				if (estadoPrevioModal == EstadoJuego.COMBATE && combate.enemigoActual != null) {
 					items.remove(cursorInventario);
 					ajustarCursorInventario();
 					estado = EstadoJuego.COMBATE;
 					int d20 = ReglasDnD.tirarD20();
-					tiradaVisual.lanzar(d20, "OBJETO ARROJADIZO", sel.getNombre() + " -> " + danoArrojadizo + " daño");
+					lanzarDadoVisual(d20, "OBJETO ARROJADIZO", sel.getNombre() + " -> " + danoArrojadizo + " daño");
 					agregarTextoFlotante(700, HUD_ALTO + 145, "-" + danoArrojadizo + " PV", new Color(255, 165, 65));
-					mensajeCombatePrincipal = "¡Lanzas " + sel.getNombre() + " a " + enemigoActual.nombre + " (" + danoArrojadizo + " daño)!";
-					aplicarDanoAEnemigo(danoArrojadizo);
+					combate.mensajePrincipal = "¡Lanzas " + sel.getNombre() + " a " + combate.enemigoActual.nombre + " (" + danoArrojadizo + " daño)!";
+					combate.aplicarDanoAEnemigo(danoArrojadizo, paco, misiones, this);
 					return;
 				} else {
 					mensajeInventario = sel.getNombre() + " se lanza en COMBATE contra enemigos.";
@@ -1291,17 +815,17 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 				agregarTextoFlotante(200, HUD_ALTO + 185, "+" + cura + " PV", new Color(95, 245, 130));
 			}
 			if (defExtra > 0) {
-				bonoDefensaCombate += defExtra;
-				ReglasDnD.calcularCASegura(paco, bonoDefensaCombate);
+				combate.bonoDefensaCombate += defExtra;
+				ReglasDnD.calcularCASegura(paco, combate.bonoDefensaCombate);
 				efecto.append("+").append(defExtra).append(" CA ");
 			}
-			if (danoArrojadizo > 0 && estadoPrevioModal == EstadoJuego.COMBATE && enemigoActual != null) {
+			if (danoArrojadizo > 0 && estadoPrevioModal == EstadoJuego.COMBATE && combate.enemigoActual != null) {
 				efecto.append("y ").append(danoArrojadizo).append(" daño al enemigo");
 				items.remove(cursorInventario);
 				ajustarCursorInventario();
 				estado = EstadoJuego.COMBATE;
-				mensajeCombatePrincipal = efecto.toString();
-				aplicarDanoAEnemigo(danoArrojadizo);
+				combate.mensajePrincipal = efecto.toString();
+				combate.aplicarDanoAEnemigo(danoArrojadizo, paco, misiones, this);
 				return;
 			}
 
@@ -1309,11 +833,11 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 			ajustarCursorInventario();
 			mensajeInventario = efecto.toString();
 
-			if (estadoPrevioModal == EstadoJuego.COMBATE && enemigoActual != null) {
+			if (estadoPrevioModal == EstadoJuego.COMBATE && combate.enemigoActual != null) {
 				estado = EstadoJuego.COMBATE;
-				mensajeCombatePrincipal = efecto.toString();
-				mensajeCombateSecundario = "Te limpias el bigote mientras el enemigo prepara su golpe.";
-				pasarTurnoAEnemigo();
+				combate.mensajePrincipal = efecto.toString();
+				combate.mensajeSecundario = "Te limpias el bigote mientras el enemigo prepara su golpe.";
+				combate.pasarTurnoAEnemigo();
 			}
 		}
 	}
@@ -1326,18 +850,15 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		if (sel == paco.getArmadura_equipada()) paco.setArmadura_equipada(null);
 		if (sel == paco.getEscudo_equipado()) paco.setEscudo_equipado(null);
 		items.remove(cursorInventario);
-		ReglasDnD.calcularCASegura(paco, bonoDefensaCombate);
+		ReglasDnD.calcularCASegura(paco, combate.bonoDefensaCombate);
 		ajustarCursorInventario();
 		mensajeInventario = "Has soltado " + sel.getNombre() + " entre los matorrales.";
 	}
 
 	private void ajustarCursorInventario() {
 		int n = paco.getInventario().getItems().size();
-		if (n == 0) {
-			cursorInventario = 0;
-		} else if (cursorInventario >= n) {
-			cursorInventario = n - 1;
-		}
+		if (n == 0) cursorInventario = 0;
+		else if (cursorInventario >= n) cursorInventario = n - 1;
 	}
 
 	// =========================================================================
@@ -1386,6 +907,11 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 				dibujarInventario(g2);
 				dibujarLogInferior(g2);
 				break;
+			case TIENDA:
+				dibujarHUD(g2);
+				dibujarTienda(g2);
+				dibujarLogInferior(g2);
+				break;
 			case FICHA_AYUDA:
 				dibujarHUD(g2);
 				dibujarFichaYAyuda(g2);
@@ -1419,7 +945,7 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 
 		g2.setFont(new Font("SansSerif", Font.ITALIC, 19));
 		g2.setColor(new Color(185, 210, 235));
-		centrarTexto(g2, "Rol D&D 2D de humor absurdo, 4 zonas, misiones y sartenes legendarias", ANCHO / 2, 195);
+		centrarTexto(g2, "Rol D&D 2D de humor absurdo, 6 zonas, tiendas, minijefes y sartenes", ANCHO / 2, 195);
 
 		dibujarDadoD20(g2, ANCHO / 2, 268, 36, (tickAnimacion / 12) % 20 + 1, false, false);
 
@@ -1439,7 +965,7 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 
 		g2.setFont(new Font("SansSerif", Font.PLAIN, 14));
 		g2.setColor(new Color(165, 175, 195));
-		centrarTexto(g2, "WASD/Flechas mover | E interactuar | I inventario | H/C ficha y ayuda | ESC salir", ANCHO / 2, 575);
+		centrarTexto(g2, "WASD/Flechas mover | E interactuar | T tienda | I mochila | H ficha | ESC salir", ANCHO / 2, 575);
 	}
 
 	private void dibujarIntro(Graphics2D g2) {
@@ -1453,11 +979,9 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		g2.setColor(new Color(255, 205, 75));
 		centrarTexto(g2, lineas[0], ANCHO / 2, 130);
 
-		// Ilustracion central tematica por capitulo
 		int cx = ANCHO / 2;
 		int cy = 215;
 		if (paginaIntro == 0) {
-			// Tortilla de patata dorada
 			g2.setColor(new Color(245, 195, 55));
 			g2.fillOval(cx - 46, cy - 26, 92, 52);
 			g2.setColor(new Color(210, 145, 30));
@@ -1477,7 +1001,6 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 			centrarTexto(g2, lineas[i], ANCHO / 2, 290 + (i - 1) * 38);
 		}
 
-		// Indicador de pagina y controles
 		g2.setFont(new Font("SansSerif", Font.BOLD, 15));
 		g2.setColor(new Color(255, 215, 95));
 		centrarTexto(g2, "Viñeta " + (paginaIntro + 1) + " de " + paginasIntro.length, ANCHO / 2, 525);
@@ -1546,7 +1069,7 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 
 		int modCon = Math.floorDiv(statsCreador[2] - 10, 2);
 		int modDes = Math.floorDiv(statsCreador[1] - 10, 2);
-		int pvPrev = Math.max(6, claseSel.getDadoDeVida() + modCon);
+		int pvPrev = Math.max(8, claseSel.getDadoDeVida() + modCon);
 		int caPrev = (armSel == TipoArmadura.SINARM || armSel == TipoArmadura.ESCUDO) ? 10 + modDes
 				: (armSel == TipoArmadura.ARMLIGERA ? armSel.getArmor() + modDes
 				: (armSel == TipoArmadura.ARMMEDIANA ? armSel.getArmor() + Math.min(2, modDes) : armSel.getArmor()));
@@ -1578,7 +1101,7 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		g2.setColor(new Color(255, 215, 95));
 		g2.drawString(paco.getNombre() + " " + paco.getApellido() + " | " + paco.getClase() + " Nv." + paco.getNivel(), 14, 24);
 
-		int bx = 14, by = 34, bw = 200, bh = 20;
+		int bx = 14, by = 34, bw = 185, bh = 20;
 		g2.setColor(new Color(65, 25, 25));
 		g2.fillRoundRect(bx, by, bw, bh, 8, 8);
 		double ratio = paco.getVida_total() > 0 ? (double) paco.getVida() / paco.getVida_total() : 0;
@@ -1587,13 +1110,15 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		g2.setColor(Color.WHITE);
 		g2.drawRoundRect(bx, by, bw, bh, 8, 8);
 		g2.setFont(new Font("SansSerif", Font.BOLD, 12));
-		g2.drawString("PV: " + paco.getVida() + " / " + paco.getVida_total(), bx + 60, by + 15);
+		g2.drawString("PV: " + paco.getVida() + " / " + paco.getVida_total(), bx + 52, by + 15);
 
-		g2.setFont(new Font("SansSerif", Font.BOLD, 14));
+		g2.setFont(new Font("SansSerif", Font.BOLD, 13));
 		g2.setColor(new Color(110, 200, 255));
-		g2.drawString("CA: " + paco.getArmor(), 228, 49);
+		g2.drawString("CA:" + paco.getArmor(), 208, 49);
+		g2.setColor(new Color(255, 215, 75));
+		g2.drawString("Oro:" + misiones.oroJugador, 262, 49);
 		g2.setColor(new Color(215, 190, 255));
-		g2.drawString("XP: " + xpActual + "/" + xpSiguienteNivel, 292, 49);
+		g2.drawString("XP:" + xpActual + "/" + xpSiguienteNivel, 330, 49);
 
 		Estadisticas e = paco.getEst();
 		g2.setFont(new Font("Monospaced", Font.BOLD, 12));
@@ -1613,17 +1138,19 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 
 		g2.setFont(new Font("SansSerif", Font.PLAIN, 12));
 		g2.setColor(new Color(255, 220, 140));
-		g2.drawString("Arma: " + armaTxt, 430, 22);
+		g2.drawString("Arma: " + armaTxt, 435, 22);
 		g2.setColor(new Color(165, 220, 255));
-		g2.drawString("Armadura: " + armTxt + " | Escudo: " + escTxt, 430, 42);
+		g2.drawString("Armadura: " + armTxt + " | Escudo: " + escTxt, 435, 42);
 		g2.setColor(new Color(165, 235, 175));
-		g2.drawString(nombresZonas[zonaActual] + "   [H/C: Ficha y Misiones]", 430, 60);
+		g2.drawString(recortar(mundo.nombresZonas[mundo.zonaActual], 48) + "  [H: Misiones]", 435, 60);
 	}
 
 	private void dibujarMapaYEntidades(Graphics2D g2) {
-		int[][] mapa = mapas[zonaActual];
-		boolean esBodega = (zonaActual == 2);
-		boolean esPueblo = (zonaActual == 0);
+		int z = mundo.zonaActual;
+		int[][] mapa = mundo.mapas[z];
+		boolean esSubterraneo = (z == 2 || z == 3);
+		boolean esRuinas = (z == 4);
+		boolean esPueblo = (z == 0);
 
 		for (int f = 0; f < FILAS; f++) {
 			for (int c = 0; c < COLS; c++) {
@@ -1631,9 +1158,13 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 				int y = HUD_ALTO + f * TILE;
 				int tile = mapa[f][c];
 
-				// Suelo base segun bioma de la zona
-				if (esBodega) {
+				// Suelo base segun bioma
+				if (z == 2) {
 					g2.setColor((f + c) % 2 == 0 ? new Color(56, 54, 64) : new Color(50, 48, 58));
+				} else if (z == 3) {
+					g2.setColor((f + c) % 2 == 0 ? new Color(46, 50, 56) : new Color(40, 44, 50));
+				} else if (esRuinas) {
+					g2.setColor((f + c) % 2 == 0 ? new Color(76, 86, 74) : new Color(68, 78, 66));
 				} else if (esPueblo) {
 					g2.setColor((f + c) % 2 == 0 ? new Color(82, 128, 72) : new Color(75, 120, 66));
 				} else {
@@ -1641,20 +1172,25 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 				}
 				g2.fillRect(x, y, TILE, TILE);
 
-				if (tile == CAMINO) {
-					g2.setColor(esBodega ? new Color(96, 82, 74) : new Color(156, 126, 86));
+				if (tile == GestorMundo.CAMINO) {
+					g2.setColor(esSubterraneo ? new Color(96, 82, 74) : new Color(156, 126, 86));
 					g2.fillRect(x, y, TILE, TILE);
-					g2.setColor(esBodega ? new Color(78, 66, 60) : new Color(138, 108, 72));
+					g2.setColor(esSubterraneo ? new Color(78, 66, 60) : new Color(138, 108, 72));
 					g2.fillOval(x + 10, y + 14, 6, 4);
 					g2.fillOval(x + 30, y + 32, 5, 4);
-				} else if (tile == ARBOL) {
-					if (esBodega) {
-						// Barril gigante de vino
+				} else if (tile == GestorMundo.ARBOL) {
+					if (z == 2) {
 						g2.setColor(new Color(125, 78, 42));
 						g2.fillRoundRect(x + 8, y + 6, 32, 36, 12, 12);
 						g2.setColor(new Color(70, 75, 85));
 						g2.fillRect(x + 8, y + 14, 32, 3);
 						g2.fillRect(x + 8, y + 30, 32, 3);
+					} else if (z == 3) {
+						// Vagoneta / soporte de mina
+						g2.setColor(new Color(110, 75, 45));
+						g2.fillRect(x + 8, y + 8, 8, 34);
+						g2.fillRect(x + 32, y + 8, 8, 34);
+						g2.fillRect(x + 6, y + 8, 36, 8);
 					} else {
 						g2.setColor(new Color(92, 60, 38));
 						g2.fillRect(x + 19, y + 28, 10, 16);
@@ -1663,8 +1199,8 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 						g2.setColor(new Color(44, 112, 54));
 						g2.fillPolygon(new int[] { x + 24, x + 10, x + 38 }, new int[] { y + 10, y + 26, y + 26 }, 3);
 					}
-				} else if (tile == ROCA) {
-					if (esBodega) {
+				} else if (tile == GestorMundo.ROCA) {
+					if (esSubterraneo) {
 						g2.setColor(new Color(78, 82, 94));
 						g2.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
 						g2.setColor(new Color(105, 110, 124));
@@ -1675,14 +1211,14 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 						g2.setColor(new Color(130, 138, 150));
 						g2.fillRoundRect(x + 8, y + 10, 24, 14, 8, 8);
 					}
-				} else if (tile == AGUA) {
-					g2.setColor(esBodega ? new Color(115, 32, 54) : new Color(42, 118, 185));
+				} else if (tile == GestorMundo.AGUA) {
+					g2.setColor(z == 2 ? new Color(115, 32, 54) : new Color(42, 118, 185));
 					g2.fillRect(x, y, TILE, TILE);
-					g2.setColor(esBodega ? new Color(175, 65, 90, 140) : new Color(105, 185, 240, 140));
+					g2.setColor(z == 2 ? new Color(175, 65, 90, 140) : new Color(105, 185, 240, 140));
 					int ola = (tickAnimacion / 10 + c) % 10;
 					g2.drawLine(x + 6 + ola, y + 16, x + 22 + ola, y + 16);
 					g2.drawLine(x + 14 - ola / 2, y + 34, x + 34 - ola / 2, y + 34);
-				} else if (tile == HOGUERA) {
+				} else if (tile == GestorMundo.HOGUERA) {
 					g2.setColor(new Color(110, 72, 42));
 					g2.fillRect(x + 12, y + 30, 24, 6);
 					g2.fillRect(x + 16, y + 26, 16, 12);
@@ -1691,9 +1227,8 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 					g2.fillOval(x + 14, y + 12 - llama, 20, 22);
 					g2.setColor(new Color(255, 220, 70));
 					g2.fillOval(x + 18, y + 18 - llama / 2, 12, 14);
-				} else if (tile == MONOLITO) {
+				} else if (tile == GestorMundo.MONOLITO) {
 					if (esPueblo) {
-						// Tablon de anuncios de madera
 						g2.setColor(new Color(125, 80, 42));
 						g2.fillRect(x + 10, y + 26, 6, 18);
 						g2.fillRect(x + 32, y + 26, 6, 18);
@@ -1703,9 +1238,10 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 						g2.fillRect(x + 11, y + 10, 10, 14);
 						g2.fillRect(x + 25, y + 12, 11, 12);
 					} else {
+						boolean res = (z == 1) ? misiones.monolitoPinarResuelto : misiones.monolitoRuinasResuelto;
 						g2.setColor(new Color(135, 142, 158));
 						g2.fillRoundRect(x + 11, y + 6, 26, 38, 6, 6);
-						g2.setColor(monolitoResuelto ? new Color(100, 255, 155) : new Color(110, 205, 255));
+						g2.setColor(res ? new Color(100, 255, 155) : new Color(110, 205, 255));
 						g2.setFont(new Font("Serif", Font.BOLD, 16));
 						g2.drawString("?", x + 20, y + 30);
 					}
@@ -1713,27 +1249,35 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 			}
 		}
 
-		// Indicadores claros de salidas entre las 4 zonas
+		// Indicadores de salidas entre las 6 zonas
 		g2.setFont(new Font("SansSerif", Font.BOLD, 13));
 		g2.setColor(new Color(255, 235, 120));
-		if (zonaActual == 0) {
+		if (z == 0) {
 			g2.drawString("BOSQUE ►", ANCHO - 82, HUD_ALTO + 5 * TILE + 28);
 			g2.drawString("▼ BODEGA", 8 * TILE + 26, HUD_ALTO + MAPA_ALTO - 8);
-		} else if (zonaActual == 1) {
+		} else if (z == 1) {
 			g2.drawString("◄ PLAZA", 8, HUD_ALTO + 5 * TILE + 28);
-			g2.drawString("JEFE ►", ANCHO - 64, HUD_ALTO + 5 * TILE + 28);
-		} else if (zonaActual == 2) {
+			g2.drawString("RUINAS ►", ANCHO - 78, HUD_ALTO + 5 * TILE + 28);
+		} else if (z == 2) {
 			g2.drawString("▲ PLAZA", 8 * TILE + 34, HUD_ALTO + 18);
-		} else if (zonaActual == 3) {
+			g2.drawString("MINAS ►", ANCHO - 72, HUD_ALTO + 5 * TILE + 28);
+		} else if (z == 3) {
+			g2.drawString("◄ BODEGA", 8, HUD_ALTO + 5 * TILE + 28);
+			g2.drawString("▲ RUINAS", 8 * TILE + 30, HUD_ALTO + 18);
+		} else if (z == 4) {
 			g2.drawString("◄ BOSQUE", 8, HUD_ALTO + 5 * TILE + 28);
+			g2.drawString("▼ MINAS", 8 * TILE + 32, HUD_ALTO + MAPA_ALTO - 8);
+			g2.drawString("JEFE ►", ANCHO - 64, HUD_ALTO + 5 * TILE + 28);
+		} else if (z == 5) {
+			g2.drawString("◄ RUINAS", 8, HUD_ALTO + 5 * TILE + 28);
 		}
 
-		// Trampas detectadas y Puertas
-		for (EventoMapa2D ev : eventosMapa) {
-			if (ev.zona != zonaActual || ev.resuelto || !ev.detectado) continue;
+		// Puertas, trampas detectadas y carteles
+		for (EventoMapa2D ev : mundo.eventosMapa) {
+			if (ev.zona != z || ev.resuelto || !ev.detectado) continue;
 			int x = ev.col * TILE;
 			int y = HUD_ALTO + ev.fila * TILE;
-			if (ev.tipo.equals("PUERTA")) {
+			if ("PUERTA".equals(ev.tipo)) {
 				g2.setColor(new Color(145, 85, 38));
 				g2.fillRect(x + 4, y + 4, TILE - 8, TILE - 8);
 				g2.setColor(new Color(255, 205, 75));
@@ -1741,17 +1285,24 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 				g2.fillOval(x + 30, y + 22, 6, 6);
 				g2.setFont(new Font("SansSerif", Font.BOLD, 10));
 				g2.drawString("[E]", x + 15, y + 27);
-			} else if (ev.tipo.equals("TRAMPA")) {
+			} else if ("TRAMPA".equals(ev.tipo)) {
 				g2.setColor(new Color(235, 75, 75, 190));
 				g2.drawOval(x + 10, y + 10, 28, 28);
 				g2.setFont(new Font("SansSerif", Font.BOLD, 12));
 				g2.drawString("!", x + 22, y + 29);
+			} else if ("CARTEL".equals(ev.tipo)) {
+				g2.setColor(new Color(165, 115, 60));
+				g2.fillRoundRect(x + 10, y + 10, 28, 20, 4, 4);
+				g2.fillRect(x + 21, y + 30, 6, 12);
+				g2.setColor(Color.WHITE);
+				g2.setFont(new Font("SansSerif", Font.BOLD, 11));
+				g2.drawString("i", x + 22, y + 24);
 			}
 		}
 
 		// Cofres
-		for (Cofre2D cofre : cofres) {
-			if (cofre.zona != zonaActual) continue;
+		for (Cofre2D cofre : mundo.cofres) {
+			if (cofre.zona != z) continue;
 			int x = cofre.col * TILE + 8;
 			int y = HUD_ALTO + cofre.fila * TILE + 12;
 			g2.setColor(cofre.abierto ? new Color(90, 72, 55) : (cofre.esMeme ? new Color(215, 160, 35) : new Color(150, 94, 42)));
@@ -1762,14 +1313,14 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		}
 
 		// NPCs
-		for (Npc2D npc : npcs) {
-			if (npc.zona != zonaActual) continue;
+		for (Npc2D npc : mundo.npcs) {
+			if (npc.zona != z) continue;
 			dibujarSpriteNPC(g2, npc.col * TILE + 8, HUD_ALTO + npc.fila * TILE + 8, npc);
 		}
 
-		// Enemigos (con barra de vida al acercarse)
-		for (Enemigo2D en : enemigos) {
-			if (en.derrotado || en.zona != zonaActual) continue;
+		// Enemigos
+		for (Enemigo2D en : mundo.enemigos) {
+			if (en.derrotado || en.zona != z) continue;
 			dibujarSpriteEnemigo(g2, (int) en.x, HUD_ALTO + (int) en.y, en, true);
 		}
 
@@ -1793,10 +1344,10 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		g2.fillOval(x + 11, y + 6, 3, 3);
 		g2.fillOval(x + 18, y + 6, 3, 3);
 
-		// Bocadillo de interaccion sobre el NPC
 		g2.setFont(new Font("SansSerif", Font.BOLD, 10));
-		g2.setColor(new Color(130, 235, 255));
-		g2.drawString(npc.nombre.split(" ")[0], x - 2, y - 5);
+		g2.setColor(npc.esMercader ? new Color(255, 220, 95) : new Color(130, 235, 255));
+		String etiqueta = npc.nombre.split(" ")[0] + (npc.esMercader ? " [T]" : "");
+		g2.drawString(etiqueta, x - 4, y - 5);
 	}
 
 	private void dibujarSpritePaco(Graphics2D g2, int x, int y, TipoClase clase) {
@@ -1819,7 +1370,7 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 
 	private void dibujarSpriteEnemigo(Graphics2D g2, int x, int y, Enemigo2D en, boolean mostrarBarraCercana) {
 		int bob = (int) (Math.sin(tickAnimacion * 0.18 + x) * 2);
-		int tam = en.esJefe ? 42 : 34;
+		int tam = en.esJefeFinal() ? 42 : (en.esMiniboss() ? 38 : 34);
 
 		g2.setColor(new Color(0, 0, 0, 95));
 		g2.fillOval(x + 2, y + tam - 6, tam - 4, 9);
@@ -1834,19 +1385,18 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		g2.fillOval(x + 9, y + 10 + bob, 3, 3);
 		g2.fillOval(x + tam - 12, y + 10 + bob, 3, 3);
 
-		if (en.esJefe) {
-			g2.setColor(new Color(255, 215, 55));
+		if (en.esJefeFinal() || en.esMiniboss()) {
+			g2.setColor(en.esJefeFinal() ? new Color(255, 215, 55) : new Color(205, 215, 230));
 			g2.fillPolygon(
-					new int[] { x + 6, x + 12, x + 21, x + 30, x + 36, x + 36, x + 6 },
-					new int[] { y + bob, y - 9 + bob, y - 2 + bob, y - 9 + bob, y + bob, y + 5 + bob, y + 5 + bob },
+					new int[] { x + 6, x + 12, x + tam / 2, x + tam - 12, x + tam - 6, x + tam - 6, x + 6 },
+					new int[] { y + bob, y - 8 + bob, y - 2 + bob, y - 8 + bob, y + bob, y + 5 + bob, y + 5 + bob },
 					7);
 		}
 
-		// Barra de vida y etiqueta en mapa al acercarse
 		if (mostrarBarraCercana) {
 			double dist = Math.hypot((jugadorX + 16) - (en.x + 18), (jugadorY + 16) - (en.y + 18));
-			if (dist < TILE * 4.5 || en.esJefe) {
-				int bw = 42;
+			if (dist < TILE * 4.5 || en.esJefeFinal() || en.esMiniboss()) {
+				int bw = 44;
 				int bx = x + (tam - bw) / 2;
 				int by = y - 14 + bob;
 				g2.setColor(new Color(45, 18, 18));
@@ -1857,8 +1407,9 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 				g2.drawRect(bx, by, bw, 5);
 
 				g2.setFont(new Font("SansSerif", Font.BOLD, 10));
-				g2.setColor(en.enAlerta ? new Color(255, 120, 100) : (en.esJefe ? new Color(255, 215, 75) : Color.WHITE));
-				String tag = (en.enAlerta && !en.esJefe ? "!" : "") + (en.esJefe ? "JEFE" : en.tipoVisual);
+				g2.setColor(en.esJefeFinal() ? new Color(255, 215, 75)
+						: (en.esMiniboss() ? new Color(255, 165, 95) : Color.WHITE));
+				String tag = en.esJefeFinal() ? "JEFE" : (en.esMiniboss() ? "MINIBOSS" : en.tipoVisual);
 				g2.drawString(tag, bx, by - 2);
 			}
 		}
@@ -1872,15 +1423,19 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		g2.fillOval(90, HUD_ALTO + 245, 240, 70);
 		g2.fillOval(610, HUD_ALTO + 170, 250, 75);
 
-		dibujarCajaRPG(g2, 70, HUD_ALTO + 35, 310, 95);
+		dibujarCajaRPG(g2, 70, HUD_ALTO + 35, 320, 108);
 		g2.setFont(new Font("SansSerif", Font.BOLD, 18));
 		g2.setColor(new Color(255, 215, 95));
-		g2.drawString(paco.getNombre() + " " + paco.getApellido(), 90, HUD_ALTO + 65);
+		g2.drawString(paco.getNombre() + " " + paco.getApellido(), 90, HUD_ALTO + 63);
 		g2.setFont(new Font("SansSerif", Font.PLAIN, 14));
 		g2.setColor(Color.WHITE);
-		g2.drawString("PV: " + paco.getVida() + "/" + paco.getVida_total() + "  |  CA: " + paco.getArmor()
-				+ (bonoDefensaCombate > 0 ? " (+" + bonoDefensaCombate + ")" : ""), 90, HUD_ALTO + 90);
-		g2.drawString("Turno: " + turnoCombate + (turnoJugador ? " (TU TURNO)" : " (ENEMIGO)"), 90, HUD_ALTO + 112);
+		g2.drawString("PV: " + paco.getVida() + "/" + paco.getVida_total() + "  |  CA: " + paco.getArmor(), 90, HUD_ALTO + 87);
+		g2.drawString("Turno: " + combate.turnoCombate + (combate.turnoJugador ? " (TU TURNO)" : " (ENEMIGO)"), 90, HUD_ALTO + 109);
+		if (combate.estadoJugador != EstadoAlterado.NINGUNO) {
+			g2.setColor(combate.estadoJugador.color);
+			g2.setFont(new Font("SansSerif", Font.BOLD, 12));
+			g2.drawString("Estado: " + combate.estadoJugador.etiqueta + " (" + combate.turnosEstadoJugador + "t)", 90, HUD_ALTO + 130);
+		}
 
 		Graphics2D gPaco = (Graphics2D) g2.create();
 		gPaco.translate(185, HUD_ALTO + 200);
@@ -1888,71 +1443,77 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		dibujarSpritePaco(gPaco, 0, 0, paco.getClase());
 		gPaco.dispose();
 
-		if (enemigoActual != null) {
-			dibujarCajaRPG(g2, 550, HUD_ALTO + 35, 355, 105);
-			g2.setFont(new Font("SansSerif", Font.BOLD, 17));
-			g2.setColor(enemigoActual.esJefe ? new Color(255, 195, 70) : new Color(255, 125, 125));
-			g2.drawString(enemigoActual.nombre, 570, HUD_ALTO + 63);
+		Enemigo2D en = combate.enemigoActual;
+		if (en != null) {
+			dibujarCajaRPG(g2, 540, HUD_ALTO + 35, 365, 118);
+			g2.setFont(new Font("SansSerif", Font.BOLD, 16));
+			g2.setColor(en.esJefeFinal() ? new Color(255, 195, 70) : new Color(255, 125, 125));
+			g2.drawString(recortar(en.nombre, 34), 558, HUD_ALTO + 62);
 
-			int ebx = 570, eby = HUD_ALTO + 75, ebw = 230, ebh = 18;
+			int ebx = 558, eby = HUD_ALTO + 74, ebw = 230, ebh = 18;
 			g2.setColor(new Color(65, 25, 25));
 			g2.fillRoundRect(ebx, eby, ebw, ebh, 8, 8);
-			double er = (double) enemigoActual.vida / enemigoActual.vidaMax;
+			double er = (double) en.vida / en.vidaMax;
 			g2.setColor(new Color(220, 75, 75));
 			g2.fillRoundRect(ebx, eby, (int) (ebw * Math.max(0, er)), ebh, 8, 8);
 			g2.setColor(Color.WHITE);
 			g2.drawRoundRect(ebx, eby, ebw, ebh, 8, 8);
 			g2.setFont(new Font("SansSerif", Font.BOLD, 12));
-			g2.drawString(enemigoActual.vida + " / " + enemigoActual.vidaMax + " PV", ebx + 80, eby + 14);
-			g2.drawString("CA " + enemigoActual.ca, ebx + 245, eby + 14);
+			g2.drawString(en.vida + " / " + en.vidaMax + " PV", ebx + 75, eby + 14);
+			g2.drawString("CA " + en.ca, ebx + 245, eby + 14);
 
 			g2.setFont(new Font("SansSerif", Font.PLAIN, 12));
 			g2.setColor(new Color(205, 210, 225));
-			g2.drawString("Ataque +" + enemigoActual.bonoAtaque + " | Daño 1d" + enemigoActual.dadoDano + "+" + enemigoActual.bonoDano, 570, HUD_ALTO + 118);
+			g2.drawString("Atq +" + en.bonoAtaque + " | Daño 1d" + en.dadoDano + "+" + en.bonoDano
+					+ (en.fase2Activada ? " [FASE 2]" : ""), 558, HUD_ALTO + 114);
+			if (combate.estadoEnemigo != EstadoAlterado.NINGUNO) {
+				g2.setColor(combate.estadoEnemigo.color);
+				g2.setFont(new Font("SansSerif", Font.BOLD, 12));
+				g2.drawString("Estado: " + combate.estadoEnemigo.etiqueta + " (" + combate.turnosEstadoEnemigo + "t)", 558, HUD_ALTO + 135);
+			}
 
 			Graphics2D gEn = (Graphics2D) g2.create();
-			gEn.translate(700, HUD_ALTO + 150);
+			gEn.translate(700, HUD_ALTO + 158);
 			gEn.scale(2.0, 2.0);
-			dibujarSpriteEnemigo(gEn, 0, 0, enemigoActual, false);
+			dibujarSpriteEnemigo(gEn, 0, 0, en, false);
 			gEn.dispose();
 		}
 
-		dibujarOverlayDadoD20(g2, 360, HUD_ALTO + 170);
+		dibujarOverlayDadoD20(g2, 355, HUD_ALTO + 168);
 
-		dibujarCajaRPG(g2, 40, HUD_ALTO + 345, 520, 165);
+		dibujarCajaRPG(g2, 35, HUD_ALTO + 335, 520, 178);
 		g2.setFont(new Font("SansSerif", Font.BOLD, 15));
 		g2.setColor(new Color(255, 225, 130));
-		g2.drawString(recortar(mensajeCombatePrincipal, 62), 58, HUD_ALTO + 382);
+		g2.drawString(recortar(combate.mensajePrincipal, 62), 52, HUD_ALTO + 372);
 		g2.setFont(new Font("SansSerif", Font.PLAIN, 14));
 		g2.setColor(Color.WHITE);
-		g2.drawString(recortar(mensajeCombateSecundario, 66), 58, HUD_ALTO + 414);
+		g2.drawString(recortar(combate.mensajeSecundario, 66), 52, HUD_ALTO + 404);
 		g2.setColor(new Color(160, 180, 205));
 		g2.setFont(new Font("SansSerif", Font.PLAIN, 12));
-		g2.drawString("Nat 20 = Critico (x2) | Nat 1 = Pifia | [H/C] Ver Ficha | Cada 3 turnos: Salvacion!", 58, HUD_ALTO + 485);
+		g2.drawString("Teclas 1-5 o W/S + ENTER | Nat 20 = Critico (x2) | Nat 1 = Pifia", 52, HUD_ALTO + 492);
 
-		dibujarCajaRPG(g2, 580, HUD_ALTO + 345, 340, 165);
-		String nombreTecnica = ReglasDnD.esLanzadorDeConjuros(paco.getClase())
-				? "2. Conjuro: Rayo de la Siesta"
-				: "2. Mandoble Castizo (-2/+1d6)";
-		if (cooldownTecnica > 0) nombreTecnica += " [CD:" + cooldownTecnica + "]";
+		dibujarCajaRPG(g2, 570, HUD_ALTO + 335, 355, 178);
+		String nombreHab = "2. " + ReglasDnD.nombreHabilidadClase(paco.getClase());
+		if (combate.cooldownTecnica > 0) nombreHab += " [CD:" + combate.cooldownTecnica + "]";
 
 		String[] acciones = {
 			"1. Atacar (" + (paco.getArma_equipada() != null ? paco.getArma_equipada().getNombre() : "Puño") + ")",
-			nombreTecnica,
-			"3. Mochila (Pociones / Equipo)",
-			"4. Huir por Patas (DES vs 12)"
+			nombreHab,
+			"3. Guardia y Cobertura (+3 CA)",
+			"4. Mochila (Pociones / Equipo)",
+			"5. Huir por Patas (DES vs 12)"
 		};
 
-		g2.setFont(new Font("SansSerif", Font.BOLD, 15));
+		g2.setFont(new Font("SansSerif", Font.BOLD, 14));
 		for (int i = 0; i < acciones.length; i++) {
-			int y = HUD_ALTO + 378 + i * 33;
-			boolean sel = (i == opcionCombate && turnoJugador);
+			int y = HUD_ALTO + 366 + i * 31;
+			boolean sel = (i == combate.opcionCombate && combate.turnoJugador);
 			if (sel) {
 				g2.setColor(new Color(255, 200, 70, 50));
-				g2.fillRoundRect(592, y - 20, 316, 26, 8, 8);
+				g2.fillRoundRect(582, y - 18, 332, 24, 8, 8);
 			}
-			g2.setColor(!turnoJugador ? Color.GRAY : (sel ? new Color(255, 225, 110) : Color.WHITE));
-			g2.drawString((sel ? "▶ " : "  ") + recortar(acciones[i], 34), 600, y);
+			g2.setColor(!combate.turnoJugador ? Color.GRAY : (sel ? new Color(255, 225, 110) : Color.WHITE));
+			g2.drawString((sel ? "▶ " : "  ") + recortar(acciones[i], 37), 588, y);
 		}
 	}
 
@@ -1968,14 +1529,14 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 
 		g2.setFont(new Font("SansSerif", Font.PLAIN, 14));
 		g2.setColor(new Color(185, 205, 225));
-		String cap = String.format("Huecos: %d/10  |  Peso: %.1f / %d kg",
-				items.size(), paco.getInventario().getPesoActual(), paco.getPeso_max());
-		g2.drawString(cap, 340, HUD_ALTO + 56);
+		String cap = String.format("Huecos: %d/10  |  Peso: %.1f / %d kg  |  Oro: %d monedas",
+				items.size(), paco.getInventario().getPesoActual(), paco.getPeso_max(), misiones.oroJugador);
+		g2.drawString(cap, 315, HUD_ALTO + 56);
 
 		if (items.isEmpty()) {
 			g2.setFont(new Font("SansSerif", Font.ITALIC, 18));
 			g2.setColor(new Color(170, 175, 185));
-			g2.drawString("Tu inventario esta vacio. ¡Ve a abrir cofres!", 70, HUD_ALTO + 130);
+			g2.drawString("Tu inventario esta vacio. ¡Abre cofres o visita una tienda!", 70, HUD_ALTO + 130);
 		} else {
 			for (int i = 0; i < items.size(); i++) {
 				Item it = items.get(i);
@@ -2030,6 +1591,74 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		g2.drawString(recortar(mensajeInventario, 95), 60, HUD_ALTO + MAPA_ALTO - 44);
 	}
 
+	private void dibujarTienda(Graphics2D g2) {
+		g2.setColor(new Color(22, 26, 36));
+		g2.fillRect(0, HUD_ALTO, ANCHO, MAPA_ALTO);
+		dibujarCajaRPG(g2, 30, HUD_ALTO + 16, ANCHO - 60, MAPA_ALTO - 32);
+
+		String tituloTienda = (mercaderActual != null) ? "PUESTO DE " + mercaderActual.nombre.toUpperCase() : "TIENDA CASTIZA";
+		g2.setFont(new Font("Serif", Font.BOLD, 25));
+		g2.setColor(new Color(255, 205, 75));
+		g2.drawString(tituloTienda, 52, HUD_ALTO + 52);
+
+		g2.setFont(new Font("SansSerif", Font.BOLD, 16));
+		g2.setColor(new Color(255, 225, 95));
+		g2.drawString("Tu Oro: " + misiones.oroJugador + " monedas", ANCHO - 260, HUD_ALTO + 52);
+
+		// Columna izquierda: COMPRAR
+		dibujarCajaRPG(g2, 48, HUD_ALTO + 70, 445, 365);
+		g2.setFont(new Font("SansSerif", Font.BOLD, 15));
+		g2.setColor(!tiendaModoVender ? new Color(255, 215, 95) : new Color(150, 165, 185));
+		g2.drawString((!tiendaModoVender ? "▶ " : "  ") + "COMPRAR MERCANCIA [A/Izq]", 64, HUD_ALTO + 98);
+
+		for (int i = 0; i < catalogoTiendaActivo.size(); i++) {
+			ObjetoTienda of = catalogoTiendaActivo.get(i);
+			int y = HUD_ALTO + 132 + i * 44;
+			boolean sel = (!tiendaModoVender && i == cursorTiendaCompra);
+			if (sel) {
+				g2.setColor(new Color(255, 200, 75, 45));
+				g2.fillRoundRect(58, y - 22, 424, 34, 8, 8);
+			}
+			g2.setFont(new Font("SansSerif", sel ? Font.BOLD : Font.PLAIN, 14));
+			g2.setColor(of.stock <= 0 ? Color.GRAY : (sel ? new Color(255, 230, 120) : Color.WHITE));
+			g2.drawString((sel ? "▶ " : "  ") + recortar(of.nombreMostrar, 30), 64, y);
+			g2.setColor(of.stock <= 0 ? Color.GRAY : new Color(255, 210, 80));
+			g2.drawString(of.precioOro + "g (x" + of.stock + ")", 385, y);
+		}
+
+		// Columna derecha: VENDER
+		dibujarCajaRPG(g2, 510, HUD_ALTO + 70, 402, 365);
+		g2.setFont(new Font("SansSerif", Font.BOLD, 15));
+		g2.setColor(tiendaModoVender ? new Color(130, 245, 175) : new Color(150, 165, 185));
+		g2.drawString((tiendaModoVender ? "▶ " : "  ") + "VENDER DE TU MOCHILA [D/Der]", 526, HUD_ALTO + 98);
+
+		List<Item> mochila = paco.getInventario().getItems();
+		if (mochila.isEmpty()) {
+			g2.setFont(new Font("SansSerif", Font.ITALIC, 14));
+			g2.setColor(Color.GRAY);
+			g2.drawString("No llevas objetos en la mochila.", 532, HUD_ALTO + 140);
+		} else {
+			for (int i = 0; i < mochila.size(); i++) {
+				Item it = mochila.get(i);
+				int y = HUD_ALTO + 128 + i * 30;
+				boolean sel = (tiendaModoVender && i == cursorTiendaVenta);
+				if (sel) {
+					g2.setColor(new Color(115, 245, 165, 45));
+					g2.fillRoundRect(520, y - 19, 382, 25, 8, 8);
+				}
+				g2.setFont(new Font("SansSerif", sel ? Font.BOLD : Font.PLAIN, 13));
+				g2.setColor(ReglasDnD.colorPorRareza(it.getRareza()));
+				g2.drawString((sel ? "▶ " : "  ") + recortar(it.getNombre(), 28), 526, y);
+				g2.setColor(new Color(145, 240, 175));
+				g2.drawString("+" + ReglasDnD.calcularValorVenta(it) + "g", 845, y);
+			}
+		}
+
+		g2.setFont(new Font("SansSerif", Font.BOLD, 14));
+		g2.setColor(new Color(255, 225, 135));
+		g2.drawString(recortar(mensajeTienda, 95), 52, HUD_ALTO + MAPA_ALTO - 32);
+	}
+
 	private void dibujarFichaYAyuda(Graphics2D g2) {
 		g2.setColor(new Color(20, 24, 34));
 		g2.fillRect(0, HUD_ALTO, ANCHO, MAPA_ALTO);
@@ -2041,7 +1670,7 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		g2.setColor(new Color(255, 205, 75));
 		g2.drawString("FICHA DE PERSONAJE, MISIONES Y CONTROLES", 55, HUD_ALTO + 52);
 
-		// Columna 1: Estadisticas y derivadas D&D
+		// Columna 1: Estadisticas
 		dibujarCajaRPG(g2, 50, HUD_ALTO + 72, 270, 385);
 		g2.setFont(new Font("SansSerif", Font.BOLD, 16));
 		g2.setColor(new Color(130, 215, 255));
@@ -2070,45 +1699,57 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 				+ " (" + ReglasDnD.nombreAtributoPrincipal(paco) + ")", 68, HUD_ALTO + 334);
 		g2.drawString(String.format("Carga: %.1f / %d kg",
 				paco.getInventario().getPesoActual(), paco.getPeso_max()), 68, HUD_ALTO + 358);
-		g2.drawString("Enemigos vencidos: " + enemigosDerrotados, 68, HUD_ALTO + 382);
+		g2.drawString("Enemigos vencidos: " + misiones.enemigosDerrotados, 68, HUD_ALTO + 382);
+		g2.drawString("Minijefes vencidos: " + mundo.contarMinijefesDerrotados() + "/3", 68, HUD_ALTO + 406);
 
-		// Columna 2: Misiones / Encargos
+		// Columna 2: Misiones
 		dibujarCajaRPG(g2, 338, HUD_ALTO + 72, 295, 385);
 		g2.setFont(new Font("SansSerif", Font.BOLD, 16));
 		g2.setColor(new Color(255, 205, 75));
 		g2.drawString("DIARIO DE ENCARGOS", 356, HUD_ALTO + 100);
 
-		String estTupper = (misionTupperEstado == 0) ? "Sin aceptar (Habla con Manolo)"
-				: (misionTupperEstado == 1) ? "Activa: Busca en Bodega (Sur)"
-				: (misionTupperEstado == 2) ? "¡Conseguido! Entrega a Manolo"
-				: "COMPLETADA";
-		String estVecina = (misionVecinaEstado == 0) ? "Sin aceptar (Habla con Angustias)"
-				: (misionVecinaEstado == 1) ? "Activa: " + enemigosDerrotados + "/3 derrotados"
-				: "COMPLETADA";
+		String estTupper = (misiones.misionTupperEstado == 0) ? "Sin aceptar (Manolo en Plaza)"
+				: (misiones.misionTupperEstado == 1) ? "Activa: Busca en Bodega (Sur)"
+				: (misiones.misionTupperEstado == 2) ? "¡Conseguido! Entrega a Manolo"
+				: "COMPLETADA (+45 oro)";
+		String estVecina = (misiones.misionVecinaEstado == 0) ? "Sin aceptar (Angustias en Plaza)"
+				: (misiones.misionVecinaEstado == 1) ? "Fase 1: " + misiones.enemigosDerrotados + "/3 enemigos"
+				: (misiones.misionVecinaEstado == 2) ? "Fase 2: " + mundo.contarMinijefesDerrotados() + "/2 minijefes"
+				: "COMPLETADA (Reliquia)";
+		String estMinas = (misiones.misionMinasEstado == 0) ? "Sin aceptar (Chispas en Minas)"
+				: (misiones.misionMinasEstado == 1) ? "Activa: Vence al Capataz Chorizo"
+				: "COMPLETADA (+65 oro)";
 
 		g2.setFont(new Font("SansSerif", Font.BOLD, 13));
 		g2.setColor(new Color(145, 240, 175));
-		g2.drawString("1. El Tupper de Tortilla:", 356, HUD_ALTO + 135);
-		g2.setFont(new Font("SansSerif", Font.PLAIN, 13));
+		g2.drawString("1. El Tupper de Tortilla:", 356, HUD_ALTO + 132);
+		g2.setFont(new Font("SansSerif", Font.PLAIN, 12));
 		g2.setColor(Color.WHITE);
-		g2.drawString(estTupper, 356, HUD_ALTO + 156);
+		g2.drawString(estTupper, 356, HUD_ALTO + 150);
 
 		g2.setFont(new Font("SansSerif", Font.BOLD, 13));
 		g2.setColor(new Color(145, 240, 175));
-		g2.drawString("2. Limpieza del Barrio:", 356, HUD_ALTO + 195);
-		g2.setFont(new Font("SansSerif", Font.PLAIN, 13));
+		g2.drawString("2. Encargo de Doña Angustias:", 356, HUD_ALTO + 182);
+		g2.setFont(new Font("SansSerif", Font.PLAIN, 12));
 		g2.setColor(Color.WHITE);
-		g2.drawString(estVecina, 356, HUD_ALTO + 216);
+		g2.drawString(estVecina, 356, HUD_ALTO + 200);
+
+		g2.setFont(new Font("SansSerif", Font.BOLD, 13));
+		g2.setColor(new Color(145, 240, 175));
+		g2.drawString("3. El Capataz de las Minas:", 356, HUD_ALTO + 232);
+		g2.setFont(new Font("SansSerif", Font.PLAIN, 12));
+		g2.setColor(Color.WHITE);
+		g2.drawString(estMinas, 356, HUD_ALTO + 250);
 
 		g2.setFont(new Font("SansSerif", Font.BOLD, 13));
 		g2.setColor(new Color(255, 195, 85));
-		g2.drawString("3. Objetivo Principal:", 356, HUD_ALTO + 255);
-		g2.setFont(new Font("SansSerif", Font.PLAIN, 13));
+		g2.drawString("4. Objetivo Principal:", 356, HUD_ALTO + 286);
+		g2.setFont(new Font("SansSerif", Font.PLAIN, 12));
 		g2.setColor(Color.WHITE);
-		g2.drawString("Cruza el Bosque (Este) y vence", 356, HUD_ALTO + 276);
-		g2.drawString("a Don Dragon de la Comunidad.", 356, HUD_ALTO + 296);
+		g2.drawString("Llega a la Zona 6 (Claro Maldito)", 356, HUD_ALTO + 305);
+		g2.drawString("y vence a Don Dragon.", 356, HUD_ALTO + 323);
 
-		// Columna 3: Controles y reglas rapidas
+		// Columna 3: Controles
 		dibujarCajaRPG(g2, 650, HUD_ALTO + 72, 260, 385);
 		g2.setFont(new Font("SansSerif", Font.BOLD, 16));
 		g2.setColor(new Color(130, 215, 255));
@@ -2117,15 +1758,15 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		String[] controles = {
 			"WASD / Flechas: Moverse",
 			"E / Espacio: Hablar / Cofres",
+			"T: Tienda (junto a mercader)",
 			"I: Abrir Mochila / Equipo",
 			"H / C: Abrir/Cerrar esta Ficha",
-			"1-4 (Combate): Elegir accion",
+			"1-5 (Combate): Elegir accion",
 			"ESC: Huir / Volver / Menu",
 			"",
 			"REGLAS D&D CASTIZAS:",
 			"• d20 = 20: Critico (x2 daño)",
-			"• d20 = 1: Pifia comica",
-			"• Hogueras: Curan 100% PV"
+			"• Guardia (3): +3 CA y 1/2 esp."
 		};
 
 		g2.setFont(new Font("SansSerif", Font.PLAIN, 13));
@@ -2221,7 +1862,7 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 
 		g2.setFont(new Font("SansSerif", Font.BOLD, 11));
 		g2.setColor(new Color(135, 165, 200));
-		g2.drawString("[WASD/Flechas] Mover  [E] Interactuar  [I] Inventario  [H/C] Ficha/Ayuda  [ENTER] Confirmar  [ESC] Menu", 16, ALTO - 6);
+		g2.drawString("[WASD/Flechas] Mover  [E] Interactuar  [T] Tienda  [I] Mochila  [H] Ficha/Misiones  [ESC] Menu", 16, ALTO - 6);
 	}
 
 	private void dibujarPantallaFinal(Graphics2D g2, boolean victoria) {
@@ -2244,7 +1885,8 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 		}
 
 		g2.setColor(new Color(185, 215, 245));
-		centrarTexto(g2, "Nivel alcanzado: " + paco.getNivel() + "  |  Enemigos derrotados: " + enemigosDerrotados, ANCHO / 2, 365);
+		centrarTexto(g2, "Nivel: " + paco.getNivel() + "  |  Enemigos: " + misiones.enemigosDerrotados
+				+ "  |  Oro acumulado: " + misiones.oroJugador, ANCHO / 2, 365);
 
 		g2.setFont(new Font("SansSerif", Font.BOLD, 18));
 		g2.setColor(new Color(255, 220, 110));
@@ -2296,6 +1938,9 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 				break;
 			case INVENTARIO:
 				manejarTeclasInventario(code);
+				break;
+			case TIENDA:
+				manejarTeclasTienda(code);
 				break;
 			case FICHA_AYUDA:
 				if (code == KeyEvent.VK_H || code == KeyEvent.VK_C
@@ -2393,6 +2038,8 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 
 		if (code == KeyEvent.VK_E || code == KeyEvent.VK_SPACE || code == KeyEvent.VK_ENTER) {
 			interactuarEnMapa();
+		} else if (code == KeyEvent.VK_T) {
+			abrirTiendaCercana();
 		} else if (code == KeyEvent.VK_I) {
 			limpiarTeclasMovimiento();
 			estadoPrevioModal = EstadoJuego.JUGANDO;
@@ -2410,31 +2057,34 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 	}
 
 	private void manejarTeclasCombate(int code) {
-		if (!turnoJugador) return;
+		if (!combate.turnoJugador) return;
 
 		if (code == KeyEvent.VK_W || code == KeyEvent.VK_UP) {
-			opcionCombate = (opcionCombate + 3) % 4;
+			combate.opcionCombate = (combate.opcionCombate + 4) % 5;
 		} else if (code == KeyEvent.VK_S || code == KeyEvent.VK_DOWN) {
-			opcionCombate = (opcionCombate + 1) % 4;
+			combate.opcionCombate = (combate.opcionCombate + 1) % 5;
 		} else if (code == KeyEvent.VK_1) {
-			opcionCombate = 0;
-			ejecutarAccionCombate(0);
+			combate.opcionCombate = 0;
+			combate.ejecutarAccionJugador(0, paco, misiones, this);
 		} else if (code == KeyEvent.VK_2) {
-			opcionCombate = 1;
-			ejecutarAccionCombate(1);
-		} else if (code == KeyEvent.VK_3 || code == KeyEvent.VK_I) {
-			opcionCombate = 2;
-			ejecutarAccionCombate(2);
-		} else if (code == KeyEvent.VK_4) {
-			opcionCombate = 3;
-			ejecutarAccionCombate(3);
+			combate.opcionCombate = 1;
+			combate.ejecutarAccionJugador(1, paco, misiones, this);
+		} else if (code == KeyEvent.VK_3) {
+			combate.opcionCombate = 2;
+			combate.ejecutarAccionJugador(2, paco, misiones, this);
+		} else if (code == KeyEvent.VK_4 || code == KeyEvent.VK_I) {
+			combate.opcionCombate = 3;
+			combate.ejecutarAccionJugador(3, paco, misiones, this);
+		} else if (code == KeyEvent.VK_5) {
+			combate.opcionCombate = 4;
+			combate.ejecutarAccionJugador(4, paco, misiones, this);
 		} else if (code == KeyEvent.VK_H || code == KeyEvent.VK_C) {
 			estadoPrevioModal = EstadoJuego.COMBATE;
 			estado = EstadoJuego.FICHA_AYUDA;
 		} else if (code == KeyEvent.VK_ENTER || code == KeyEvent.VK_SPACE) {
-			ejecutarAccionCombate(opcionCombate);
+			combate.ejecutarAccionJugador(combate.opcionCombate, paco, misiones, this);
 		} else if (code == KeyEvent.VK_ESCAPE) {
-			ejecutarAccionCombate(3);
+			combate.ejecutarAccionJugador(4, paco, misiones, this);
 		}
 	}
 
@@ -2450,6 +2100,47 @@ public class PanelJuego extends JPanel implements ActionListener, KeyListener {
 			tirarItemSeleccionado();
 		} else if (code == KeyEvent.VK_I || code == KeyEvent.VK_ESCAPE) {
 			estado = estadoPrevioModal;
+		}
+	}
+
+	private void manejarTeclasTienda(int code) {
+		if (code == KeyEvent.VK_ESCAPE || code == KeyEvent.VK_T) {
+			estado = EstadoJuego.JUGANDO;
+			return;
+		}
+		if (code == KeyEvent.VK_A || code == KeyEvent.VK_LEFT) {
+			tiendaModoVender = false;
+			return;
+		}
+		if (code == KeyEvent.VK_D || code == KeyEvent.VK_RIGHT) {
+			tiendaModoVender = true;
+			return;
+		}
+
+		if (!tiendaModoVender) {
+			int total = catalogoTiendaActivo.size();
+			if (code == KeyEvent.VK_W || code == KeyEvent.VK_UP) {
+				if (total > 0) cursorTiendaCompra = (cursorTiendaCompra - 1 + total) % total;
+			} else if (code == KeyEvent.VK_S || code == KeyEvent.VK_DOWN) {
+				if (total > 0) cursorTiendaCompra = (cursorTiendaCompra + 1) % total;
+			} else if (code == KeyEvent.VK_ENTER || code == KeyEvent.VK_SPACE) {
+				if (total > 0) {
+					mensajeTienda = misiones.comprarEnTienda(catalogoTiendaActivo.get(cursorTiendaCompra), paco);
+				}
+			}
+		} else {
+			int total = paco.getInventario().getItems().size();
+			if (code == KeyEvent.VK_W || code == KeyEvent.VK_UP) {
+				if (total > 0) cursorTiendaVenta = (cursorTiendaVenta - 1 + total) % total;
+			} else if (code == KeyEvent.VK_S || code == KeyEvent.VK_DOWN) {
+				if (total > 0) cursorTiendaVenta = (cursorTiendaVenta + 1) % total;
+			} else if (code == KeyEvent.VK_ENTER || code == KeyEvent.VK_SPACE) {
+				mensajeTienda = misiones.venderItemMochila(cursorTiendaVenta, paco, combate.bonoDefensaCombate);
+				int nuevoTotal = paco.getInventario().getItems().size();
+				if (cursorTiendaVenta >= nuevoTotal && nuevoTotal > 0) {
+					cursorTiendaVenta = nuevoTotal - 1;
+				}
+			}
 		}
 	}
 
