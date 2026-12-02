@@ -276,8 +276,40 @@ public class ReglasDnD {
 	}
 
 	// =========================================================================
-	// FABRICAS SEGURAS DE ITEMS (CON RESPALDO ANTI-NULL)
+	// FABRICAS SEGURAS DE ITEMS (CON RESPALDO ANTI-NULL Y RECONSTRUCCION SAVE)
 	// =========================================================================
+
+	public static Item reconstruirItemGuardado(TipoItem tipo, String nombre, Rareza rareza) {
+		if (nombre == null || nombre.trim().isEmpty()) {
+			return Item.obtenerItemAleatorio(rareza != null ? rareza : Rareza.COMUN);
+		}
+		Item item = null;
+		if (tipo == TipoItem.ARMA) {
+			item = Item.crearArma(nombre);
+		} else if (tipo == TipoItem.ARMADURA) {
+			item = Item.crearArmadura(nombre);
+		} else if (tipo == TipoItem.LIBRO) {
+			item = Item.crearLibro(nombre);
+		} else if (tipo == TipoItem.POCION) {
+			item = Item.crearPocion(nombre);
+		}
+		if (item == null) {
+			item = Item.crearArma(nombre);
+		}
+		if (item == null) {
+			item = Item.crearArmadura(nombre);
+		}
+		if (item == null) {
+			item = Item.crearPocion(nombre);
+		}
+		if (item == null) {
+			item = Item.crearLibro(nombre);
+		}
+		if (item == null) {
+			item = Item.obtenerItemAleatorio(rareza != null ? rareza : Rareza.COMUN);
+		}
+		return item;
+	}
 
 	public static Item crearArmaSegura(String nombre) {
 		Item item = Item.crearArma(nombre);

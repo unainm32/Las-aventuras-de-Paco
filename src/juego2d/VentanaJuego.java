@@ -8,7 +8,7 @@ public class VentanaJuego extends JFrame {
 	private PanelJuego panelJuego;
 
 	public VentanaJuego() {
-		setTitle("Las Aventuras de Paco - Edicion Epica D&D 2D (6 Zonas)");
+		setTitle("Las Aventuras de Paco - Edicion Multiverso Castizo D&D 2D (3 Mundos / 24 Zonas)");
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setResizable(false);
 

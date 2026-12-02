@@ -57,6 +57,8 @@ public class ModelosMundo {
 	}
 
 	public static class Cofre2D {
+		public String id;
+		public int mundo;
 		public int zona;
 		public int col;
 		public int fila;
@@ -68,8 +70,10 @@ public class ModelosMundo {
 		public Item contenidoFijo;
 		public String nombre;
 
-		public Cofre2D(int zona, int col, int fila, String nombre, Rareza rareza,
+		public Cofre2D(String id, int mundo, int zona, int col, int fila, String nombre, Rareza rareza,
 				Item contenidoFijo, boolean esMeme, boolean contieneTupperMision, int oroExtra) {
+			this.id = id;
+			this.mundo = mundo;
 			this.zona = zona;
 			this.col = col;
 			this.fila = fila;
@@ -95,6 +99,7 @@ public class ModelosMundo {
 
 	public static class Npc2D {
 		public String id;
+		public int mundo;
 		public int zona;
 		public int col;
 		public int fila;
@@ -104,9 +109,10 @@ public class ModelosMundo {
 		public boolean tieneBigote;
 		public boolean esMercader;
 
-		public Npc2D(String id, int zona, int col, int fila, String nombre, String titulo,
+		public Npc2D(String id, int mundo, int zona, int col, int fila, String nombre, String titulo,
 				Color colorRopa, boolean tieneBigote, boolean esMercader) {
 			this.id = id;
+			this.mundo = mundo;
 			this.zona = zona;
 			this.col = col;
 			this.fila = fila;
@@ -121,25 +127,29 @@ public class ModelosMundo {
 	public static class EventoMapa2D {
 		public String id;
 		public String tipo; // "TRAMPA", "PUERTA" o "CARTEL"
+		public int mundo;
 		public int zona;
 		public int col;
 		public int fila;
 		public String nombre;
 		public String textoLore;
+		public String idEntradaLore;
 		public String statCheck; // "DES", "FUE", "SAB"
 		public int cd;
 		public boolean detectado;
 		public boolean resuelto;
 
-		public EventoMapa2D(String id, String tipo, int zona, int col, int fila,
-				String nombre, String textoLore, String statCheck, int cd) {
+		public EventoMapa2D(String id, String tipo, int mundo, int zona, int col, int fila,
+				String nombre, String textoLore, String idEntradaLore, String statCheck, int cd) {
 			this.id = id;
 			this.tipo = tipo;
+			this.mundo = mundo;
 			this.zona = zona;
 			this.col = col;
 			this.fila = fila;
 			this.nombre = nombre;
 			this.textoLore = textoLore;
+			this.idEntradaLore = idEntradaLore;
 			this.statCheck = statCheck;
 			this.cd = cd;
 			this.detectado = !tipo.equals("TRAMPA");
@@ -176,6 +186,7 @@ public class ModelosMundo {
 
 	public static class Enemigo2D {
 		public String id;
+		public int mundo;
 		public int zona;
 		public double x;
 		public double y;
@@ -189,7 +200,7 @@ public class ModelosMundo {
 		public String nombre;
 		public String fraseEntrada;
 		public String ataqueEspecialNombre;
-		public String statSalvacion; // "SAB" o "CON"
+		public String statSalvacion; // "SAB", "DES" o "CON"
 		public int cdSalvacion;
 		public ReglasDnD.EstadoAlterado efectoEspecial;
 
@@ -209,13 +220,14 @@ public class ModelosMundo {
 		public Color colorPrincipal;
 		public String tipoVisual;
 
-		public Enemigo2D(String id, int zona, int col, int fila, String nombre, String fraseEntrada,
+		public Enemigo2D(String id, int mundo, int zona, int col, int fila, String nombre, String fraseEntrada,
 				int vidaMax, int ca, int bonoAtaque, int dadoDano, int bonoDano,
 				int modIniciativa, int xpRecompensa, int oroRecompensa, Rareza rarezaDrop,
 				RangoEnemigo rango, Color colorPrincipal, String tipoVisual, ComportamientoIA ia,
 				String ataqueEspecialNombre, String statSalvacion, int cdSalvacion,
 				ReglasDnD.EstadoAlterado efectoEspecial) {
 			this.id = id;
+			this.mundo = mundo;
 			this.zona = zona;
 			this.x = col * PanelJuego.TILE + 6;
 			this.y = fila * PanelJuego.TILE + 6;
